@@ -117,7 +117,28 @@ for (let i = 0; i <= 6; i++) {
     animMarkups.push(`<g transform="translate(${X} ${Y})"><clipPath id="${cls}-c"><rect width="${b.anim.fw}" height="${b.anim.fh}"/></clipPath><g clip-path="url(#${cls}-c)"><image class="${cls}" href="${sheetUri}" width="${sheetW}" height="${b.anim.fh}"/></g></g>`);
   }
 }
-const bldgMarkup = `<g class="bldg"><use href="#bt" x="0"/><use href="#bt" x="560"/>${animMarkups.join('')}</g>`;
+let bldgMarkup = `<g class="bldg"><use href="#bt" x="0"/><use href="#bt" x="560"/>${animMarkups.join('')}</g>`;
+
+// ---------- corp signs ----------
+const signs = new Layer(560, 60);
+for (let i = 0; i <= 6; i++) {
+  if (BUILDINGS[i] === 'neura') continue; // its crown already shows the name
+  const b = building(BUILDINGS[i]);
+  const col = ['#ff2e88','#3ff0e6','#ffd84a','#ff8a3d','#3ff0e6','#ff2e88','#ffd84a'][i];
+  const label = b.label;  const tw = textWidth(label);  const pw = tw + 8, ph = 11;
+  const roof = 128 - b.h;
+  const px0 = i * 80 + 40 - (pw >> 1);  const py0 = roof - 3 - ph + 14;
+  const mask = [];
+  for (let j = -4; j < ph + 4; j++) for (let ii = -4; ii < pw + 4; ii++) mask.push(ii >= 0 && j >= 0 && ii < pw && j < ph ? 1 : 0);
+  glow(signs, mask, pw + 8, ph + 8, px0 - 4, py0 - 4, col, 2, 0.35);
+  signs.rect(px0, py0, pw, ph, '#14061f');
+  signs.rect(px0, py0, pw, 1, col); signs.rect(px0, py0 + ph - 1, pw, 1, col);
+  signs.rect(px0, py0, 1, ph, col); signs.rect(px0 + pw - 1, py0, 1, ph, col);
+  text(signs, label, px0 + 4, py0 + 3, col, 1, 0.6);
+  text(signs, label, px0 + 4, py0 + 2, '#ffe6f4');
+  for (let y = py0 + ph; y <= py0 + ph + 2; y++) { signs.px(px0 + 3, y, '#4a3a7a'); signs.px(px0 + pw - 4, y, '#4a3a7a'); }
+}
+bldgMarkup = `<g class="bldg"><use href="#bt" x="0"/><use href="#bt" x="560"/><use href="#st" x="0" y="-14"/><use href="#st" x="560" y="-14"/>${animMarkups.join('')}</g>`;
 
 // ---------- street ----------
 const street = new Layer(400, 168);
@@ -200,19 +221,18 @@ const css = [
 const defs = [
   `<image id="ft" href="${far.uri()}" width="400" height="168"/>`,
   `<image id="bt" href="${tile.uri()}" width="560" height="128"/>`,
+  `<image id="st" href="${signs.uri()}" width="560" height="60"/>`,
   `<image id="dt" href="${dashLayer.uri()}" width="40" height="1"/>`,
   `<image id="nt" href="${near.uri()}" width="160" height="168"/>`,
 ].join('');
 
-const back = img(sky) +
-  `<g class="far"><use href="#ft" x="0"/><use href="#ft" x="400"/></g>` +
-  bldgMarkup +
-  img(street) +
-  dashMarkup;
-
-const front = nearMarkup +
-  `<g class="rain">${[0, 400].map((x) => [-168, 0].map((y) => img(rain, x, y)).join('')).join('')}</g>`;
-
-export function streetBackground() {
+export function streetBackground({ sky: withSky = true, rain: withRain = true } = {}) {
+  const back = (withSky ? img(sky) : '') +
+    `<g class="far"><use href="#ft" x="0"/><use href="#ft" x="400"/></g>` +
+    bldgMarkup +
+    img(street) +
+    dashMarkup;
+  const front = nearMarkup +
+    (withRain ? `<g class="rain">${[0, 400].map((x) => [-168, 0].map((y) => img(rain, x, y)).join('')).join('')}</g>` : '');
   return { css, defs, back, front };
 }
