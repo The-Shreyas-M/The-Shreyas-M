@@ -75,10 +75,10 @@ Reuse: px.mjs, sprite.mjs (spriteTimeline), sprites/hero-char.mjs (avatar), spri
 
 - [x] T1 [me] (R6,R10,R12) Pre-flight: secrets scan, linked repos public, branch `main` (workflow triggers on main), live generate dry-run — check: `node gen/check.mjs` OK  ✔ no tokens in tree; 7/7 project repos public; profile repo 404 (not created yet); master→main; live stats.svg 9 KB + contrib-game.svg 24 KB; ALL ASSETS OK (14 files)
 - [x] T2 [me] Owner checkpoint: OK to create the PUBLIC repo and push (first deploy)  ✔ owner: "Yes, go live" 2026-11-26
-- [ ] T3 [me] (R6) `gitcp`: create PUBLIC `The-Shreyas-M/The-Shreyas-M`, push `main` — check: `gh api repos/The-Shreyas-M/The-Shreyas-M --jq .visibility` prints `public`  ✔ created via gitcp (The-Shreyas-M), main pushed, visibility public
-- [ ] T4 [me] (R6) First Action run succeeds and `output` branch holds stats.svg + contrib-game.svg — check: `gh run list` success, `gh api repos/.../contents?ref=output` lists both  ✔ push did not trigger a run on the new repo; dispatched by hand → run 45818356566 success in 16 s; output = contrib-game.svg, stats.svg
-- [ ] T5 [tool] (R12) Live profile github.com/The-Shreyas-M at 1280 and 360 px: all images animate, 9 links work — check: screenshots  ✔ live profile: 14/14 images load, 9 hrefs correct; 1280 px and 375 px screenshots; scrollWidth 375 = viewport, buildings 4+3
-- [ ] T6 [me] Owner v1.0 sign-off
+- [x] T3 [me] (R6) `gitcp`: create PUBLIC `The-Shreyas-M/The-Shreyas-M`, push `main` — check: `gh api repos/The-Shreyas-M/The-Shreyas-M --jq .visibility` prints `public`  ✔ created via gitcp (The-Shreyas-M), main pushed, visibility public
+- [x] T4 [me] (R6) First Action run succeeds and `output` branch holds stats.svg + contrib-game.svg — check: `gh run list` success, `gh api repos/.../contents?ref=output` lists both  ✔ push did not trigger a run on the new repo; dispatched by hand → run 45818356566 success in 16 s; output = contrib-game.svg, stats.svg
+- [x] T5 [tool] (R12) Live profile github.com/The-Shreyas-M at 1280 and 360 px: all images animate, 9 links work — check: screenshots  ✔ live profile: 14/14 images load, 9 hrefs correct; 1280 px and 375 px screenshots; scrollWidth 375 = viewport, buildings 4+3
+- [x] T6 [me] Owner v1.0 sign-off  ✔ owner answered at the 2026-11-26 checkpoint (live fixes + Sprint 6)
 
 **Done when:** repo public, Action green, profile renders live at both widths, owner signs off.
 
@@ -86,11 +86,14 @@ Reuse: px.mjs, sprite.mjs (spriteTimeline), sprites/hero-char.mjs (avatar), spri
 
 Owner: "only one strip as the city, not 4-5 … horizontally scroll like a platformer … I get in car, ride while shooting with the car's turrets, enemies appear, I get out, car transforms into mech, we fight them off"; then only the final buildings, then the workbench. Billboards show project names.
 
-- [ ] T1 [me] (R2,R3) Storyboard the merged strip in DESIGN §4: SHREYAS sign + skyline (hero) as the strip's backdrop, camera scrolls right through the R3 beats; project names on billboards; owner OKs
-- [ ] T2 [oc] (R2) Hero billboards show project names instead of HOLO/NOVA/CHIP/SYNC/ZERO (wider panels)
-- [ ] T3 [oc] (R3) Merge hero + chase into one SVG strip per T1 (reuse street-bg/track/mech timeline)
-- [ ] T4 [me] (R12) README: strip → 7 buildings → workbench → footer; remove stats billboard, contribution city, `.github/workflows/update.yml` and the `output` branch images (owner dropped R4/R5/R6/R14)
-- [ ] T5 [tool] Review live at 1280/360 px → owner checkpoint
+- [x] T1 [me] (R2,R3) Storyboard the merged strip in DESIGN §4c; owner OKs  ✔ owner 2026-11-27: keep big buildings + neon corp name signs, SHREYAS fixed in sky, more enemies
+- [ ] T2 [oc] (R7,R3) `street-bg.mjs`: options `{ sky, rain }` (default true) + rooftop corp sign per building in the tile — check: mech.mjs output unchanged in size ±10%, check.mjs OK
+- [ ] T3 [oc] (R2,R3) `gen/pixel/city.mjs` → `assets/city.svg` 400×248 per §4c (sky band, fixed SHREYAS sign, flying cars, translated street) — check: check.mjs OK + [tool] frame review
+- [ ] T4 [oc] (R16) Enemies in city.mjs: grunt 3 wave (B2b) + rooftop sniper — check: check.mjs OK + [tool] beats seeked
+- [ ] T5 [me] (R12) README: strip → 7 buildings → workbench → footer; remove stats billboard, contribution city, `.github/workflows/update.yml` (owner dropped R4/R5/R6/R14) — check: preview shows 4 sections, links work
+- [ ] T6 [tool] Review at 1280/360 px → owner checkpoint
+
+**Done when:** check.mjs OK; preview shows the strip then buildings, bench, footer at 1280 and 360 px; owner approves.
 
 ## Later milestones (not planned yet)
 

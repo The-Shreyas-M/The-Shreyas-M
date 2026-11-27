@@ -71,6 +71,16 @@ Rows (logical px): sky 0–60 static · far skyline base y=96 · project buildin
 
 **Size budget** ≤150 KB: sky+far ~20 KB, building tile 560×~120 ~70 KB, near tile ~15 KB, sprite sheets ~35 KB. Over budget → fewer distinct near props first, never lower art quality.
 
+### 4c. ONE city strip (`city.svg`, Sprint 6, R2+R3) — replaces hero.svg + mech.svg on the page — owner OK 2026-11-27
+
+Owner: one strip, platformer-style sideways scroll; the chase street with the big project buildings (as in mech.svg) stays; each building gets its project name as a big neon corp sign; SHREYAS sign fixed in the sky; more enemies throughout. Below the strip: the 7 linked building tiles, the workbench, the footer.
+
+- **Canvas 400×248** = an 80-px sky band on top + the whole §4a street scene unchanged inside `<g transform="translate(0 80)">` (every chase actor keeps its §4a coordinates). `gen/pixel/city.mjs` → `assets/city.svg`; `mech.mjs` stays as is.
+- **Back → front:** one full-height sky gradient 400×248 (static, stars) · SHREYAS neon sign + tagline + corner frame copied from hero.mjs, fixed at the top (y 6–68), flickering · 2 flying cars in y 20–76 (periods 9 s and 6 s) · translated street group (street-bg without its own sky and rain) · full-height rain.
+- **Corp signs:** one rooftop sign per building in the street-bg building tile: label = `building(name).label`, white-core neon FONT text on a dark plate, plate width = text width + 8, 11 px tall, on 2 struts 3 px tall standing on the roof, centred on the building, building's own accent colour for the tube edge and glow. They scroll with the buildings. Tallest roof (NEURA, top y=4 in street coords) puts its sign at street y −10 = canvas y 70, below the sign frame.
+- **Enemies:** §4a beats plus B2b (turrets out 2.8–3.2, grunt 3 runs in on the road 3.0, shots 3.6/4.1/4.6, explodes 4.6–5.1; turrets stay out until 8.6) and a rooftop sniper grunt during the stop (appears 10.2 on a roof, shoots 2 bolts at the robot 11.0/12.0, is hit by the robot beam 13.2, explodes 13.2–13.7). Flash limit §4a still holds.
+- **Size** ≤ 250 KB. Always animates.
+
 ### 4b. Project buildings (`gen/pixel/buildings.mjs`, R7)
 
 Interface (decided 2026-11-24): every building is exactly **72 px wide**, height per building below, ground contact = row `h-1`. The module exports pure functions only and writes files only under a main guard (`if (import.meta.url === pathToFileURL(process.argv[1]).href)`), so the chase scene can import it with no side effects:
