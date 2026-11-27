@@ -1,13 +1,5 @@
 <p align="center">
-  <img src="assets/hero.svg" width="100%" alt="Shreyas: hardware hacker, coder and designer. Copper traces route themselves into the name, then a terminal types out what I build.">
-</p>
-
-<p align="center">
-  <img src="assets/mech.svg" width="100%" alt="Pixel-art night street chase: a hacker jumps into a wedge supercar whose turret blasts two cyberpsychos; a boss blocks the road, the car transforms into a robot and both fight side by side, then fold up and drive off.">
-</p>
-
-<p align="center">
-  <img src="https://raw.githubusercontent.com/The-Shreyas-M/The-Shreyas-M/output/stats.svg" width="100%" alt="Pixel-art night tower with a holographic billboard showing live GitHub stats and neon-tube language bars, updated daily.">
+  <img src="assets/city.svg" width="100%" alt="Pixel-art cyberpunk city strip at night in the rain under a neon sign reading SHREYAS: hardware hacker, coder, designer. A hacker jumps into a wedge supercar and drives past project towers with neon corporate signs while its turrets blast three cyberpsychos; a sniper drops onto a rooftop sign, a boss blocks the road, the car transforms into a robot and both fight side by side, then fold up and drive off.">
 </p>
 
 <p align="center">
@@ -24,10 +16,6 @@
 
 <p align="center">
   <img src="assets/bench.svg" width="100%" alt="Pixel-art hardware workbench at night: an ESP32 board, a synth with a bar meter, a hovering drone and an oscilloscope tracing a sine wave.">
-</p>
-
-<p align="center">
-  <img src="https://raw.githubusercontent.com/The-Shreyas-M/The-Shreyas-M/output/contrib-game.svg" width="100%" alt="Contribution city: each day of the last year is a window, brighter for busier days; a mech patrols the street and zaps the busiest windows. Updated daily.">
 </p>
 
 <p align="center">

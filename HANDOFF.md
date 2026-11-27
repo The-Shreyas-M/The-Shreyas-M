@@ -2,10 +2,11 @@
 
 Keep under 60 lines. Replace old content; git keeps the history.
 
-## CHECKPOINT 2026-11-26 — v1.0 live, fixes pushed
-Live: github.com/The-Shreyas-M. Fixed today: (1) everything was frozen on the owner's laptop (Windows animation effects off → prefers-reduced-motion) — all freezes removed, check.mjs now forbids them; (2) stats show full language names; (3) hero corner frame no longer cuts the tagline.
-Owner answered: YES, one strip; drop the stats billboard and contribution city (and the daily Action). Sprint 6 in TODO is confirmed.
-Note: GitHub page colours (white) come from each visitor's GitHub theme; a README cannot restyle the page.
+## CHECKPOINT 2026-11-27 — Sprint 6 (one city strip) built, NOT pushed
+Built: `assets/city.svg` (gen/pixel/city.mjs, 400×248, 167 KB): SHREYAS sign fixed in the sky over the chase street; project towers carry neon corp signs; enemies: grunt wave at 3 s, 2 grunts, rooftop sniper on the ESP32-SYNTH sign, boss. README = strip → 7 buildings → bench → footer; daily Action removed.
+Please test: `node gen/preview.mjs`, open preview/index.html (preview server :8765) — the strip loops every 18 s.
+Need from you: OK to push main (gitcp)? Recommended: yes. The old `output` branch can then be deleted on GitHub (recommended, nothing uses it).
+Next sprint (proposed): v1.1 polish from your notes (e.g. lamp head on the bench), or stop here.
 
 ## Start line (owner pastes this to run a sprint unattended)
 
@@ -22,11 +23,11 @@ Note: GitHub page colours (white) come from each visitor's GitHub theme; a READM
 - Pixel-art direction (`docs/DESIGN.md` is the style law; `assets/hero.svg` the quality reference).
 - Sprites: `gen/pixel/sprites/mech.mjs` (parts as string grids, mirrored, then rim/shade/outline passes; exports FW/FH/TIMELINE/ANCHORS/mechFrames) and `gen/pixel/sprites/hero-char.mjs`. Uneven frame timing uses `spriteTimeline()` in `gen/pixel/sprite.mjs`.
 - Review a sprite as an upscaled PNG: `node gen/pixel/strip.mjs preview/x.png 4 6 [mech|char]`, then view the image.
-- Tests: `node gen/check.mjs` → ALL ASSETS OK · Deployed: yes, public since 2026-11-26; daily Action 03:17 UTC.
+- Tests: `node gen/check.mjs` → ALL ASSETS OK · Deployed: yes, public since 2026-11-26; no Action any more (R4/R5/R6 dropped).
 
 ## Next step
 
-Run Sprint 6 (one scrolling city strip) in a NEW session (Sonnet/Opus). Push with gitcp (The-Shreyas-M).
+Owner checkpoint for Sprint 6 (push main with gitcp after OK). Strip generator = `node gen/pixel/city.mjs` (imports street-bg with `{sky:false, rain:false}`).
 
 ## Gotchas found so far
 

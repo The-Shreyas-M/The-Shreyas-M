@@ -87,10 +87,10 @@ Reuse: px.mjs, sprite.mjs (spriteTimeline), sprites/hero-char.mjs (avatar), spri
 Owner: "only one strip as the city, not 4-5 … horizontally scroll like a platformer … I get in car, ride while shooting with the car's turrets, enemies appear, I get out, car transforms into mech, we fight them off"; then only the final buildings, then the workbench. Billboards show project names.
 
 - [x] T1 [me] (R2,R3) Storyboard the merged strip in DESIGN §4c; owner OKs  ✔ owner 2026-11-27: keep big buildings + neon corp name signs, SHREYAS fixed in sky, more enemies
-- [ ] T2 [oc] (R7,R3) `street-bg.mjs`: options `{ sky, rain }` (default true) + rooftop corp sign per building in the tile — check: mech.mjs output unchanged in size ±10%, check.mjs OK
-- [ ] T3 [oc] (R2,R3) `gen/pixel/city.mjs` → `assets/city.svg` 400×248 per §4c (sky band, fixed SHREYAS sign, flying cars, translated street) — check: check.mjs OK + [tool] frame review
-- [ ] T4 [oc] (R16) Enemies in city.mjs: grunt 3 wave (B2b) + rooftop sniper — check: check.mjs OK + [tool] beats seeked
-- [ ] T5 [me] (R12) README: strip → 7 buildings → workbench → footer; remove stats billboard, contribution city, `.github/workflows/update.yml` (owner dropped R4/R5/R6/R14) — check: preview shows 4 sections, links work
+- [x] T2 [oc] (R7,R3) `street-bg.mjs`: options `{ sky, rain }` (default true) + rooftop corp sign per building in the tile — check: mech.mjs output unchanged in size ±10%, check.mjs OK  ✔ beam-free 1st try; mech.svg 141 KB; option check `true true false true true`; NEURA skipped by me (crown already shows its name)
+- [x] T3 [oc] (R2,R3) `gen/pixel/city.mjs` → `assets/city.svg` 400×248 per §4c (sky band, fixed SHREYAS sign, flying cars, translated street) — check: check.mjs OK + [tool] frame review  ✔ beam-free 1st try (parallel with T2); city.svg 151 KB, ALL ASSETS OK; frames at 6.3 s reviewed in browser
+- [x] T4 [oc] (R16) Enemies in city.mjs: grunt 3 wave (B2b) + rooftop sniper — check: check.mjs OK + [tool] beats seeked  ✔ beam-free 1st try; 167 KB; seeked 4.15 s (grunt 3 vs turrets), 11.1 s (sniper on ESP32-SYNTH sign), 11.95 s (sniper explodes)
+- [x] T5 [me] (R12) README: strip → 7 buildings → workbench → footer; remove stats billboard, contribution city, `.github/workflows/update.yml` (owner dropped R4/R5/R6/R14) — check: preview shows 4 sections, links work  ✔ README = city → 7 buildings → bench → footer (11 images load); update.yml removed; 360 px: buildings 4+3, no sideways scroll
 - [ ] T6 [tool] Review at 1280/360 px → owner checkpoint
 
 **Done when:** check.mjs OK; preview shows the strip then buildings, bench, footer at 1280 and 360 px; owner approves.
