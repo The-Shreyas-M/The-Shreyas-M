@@ -96,10 +96,10 @@ const carSeq = [
   ...hold(2, 0.1), ...hold(3, 0.1), ...hold(4, 0.1),
   ...hold(4, 0.5),
   ...hold(3, 0.15), ...hold(2, 0.15),
-  ...cycle([0, 1], 0.1, 2.7),
+  ...cycle([0, 1], 0.1, 0.5),
   ...hold(5, 0.2), ...hold(6, 0.2),
   ...hold(7, 0.2),
-  ...cycle([8, 9], 0.1, 3.0),
+  ...cycle([8, 9], 0.1, 5.2),
   ...hold(7, 0.2), ...hold(6, 0.2),
   ...hold(6, 0.6), ...hold(5, 0.2), ...hold(0, 0.2), // pods retract before the door opens (door frames are lamps-down)
   ...hold(2, 0.1), ...hold(3, 0.1), ...hold(4, 0.1),
@@ -121,7 +121,9 @@ const glowSeq = [...hold(0, 18)];
 
 const avFrames = [...charFrames(), ...shootFrames()];
 const avSeq = [
-  ...cycle([0, 1, 2, 3], 0.3, 12.4),
+  ...cycle([0, 1, 2, 3], 0.3, 11.5),
+  ...hold(4, 0.1), ...hold(5, 0.1),
+  ...cycle([0, 1, 2, 3], 0.3, 0.7),
   ...hold(4, 0.1), ...hold(5, 0.1),
   ...cycle([0, 1, 2, 3], 0.3, 5.4),
 ];
@@ -140,10 +142,21 @@ const g2Seq = [
   ...hold(6, 0.2),
   ...hold(0, 9.4),
 ];
+const g3Seq = [...hold(0, 3.0), ...cycle([2, 3, 4, 5], 0.1, 1.6), ...hold(6, 0.3), ...hold(0, 13.1)];
+const e4Seq = [...hold(0, 4.6), ...hold(0, 0.1), ...hold(1, 0.1), ...hold(2, 0.1), ...hold(3, 0.1), ...hold(4, 0.1), ...hold(4, 12.9)];
+const SN_X = 354, SN_Y = -18;
+const snSeq = [...hold(0, 10.5), ...cycle([0, 1], 0.3, 1.3), ...hold(6, 0.2), ...hold(0, 6.0)];
+const sniperBolt = new Layer(4, 2);
+for (let x = 0; x < 4; x++) { sniperBolt.px(x, 0, '#ff3355'); sniperBolt.px(x, 1, '#ff3355', 0.6); }
+sniperBolt.px(0, 0, '#ffe6f4');
+const sbSeq = [...hold(0, 18)];
+const abSeq = [...hold(0, 18)];
+const e5Seq = [...hold(0, 11.8), ...hold(0, 0.1), ...hold(1, 0.1), ...hold(2, 0.1), ...hold(3, 0.1), ...hold(4, 0.1), ...hold(4, 5.7)];
 
-const SHOTS = [5.8, 6.3, 6.8, 7.4, 7.9, 8.4];
+const SHOTS = [3.6, 4.1, 4.6, 5.8, 6.3, 6.8, 7.4, 7.9, 8.4];
 const g1x = (t) => 404 - (404 - 250) * (t - 5.2) / 1.6;
 const g2x = (t) => 430 - (430 - 270) * (t - 5.2) / 3.2;
+const g3x = (t) => 404 - (404 - 250) * (t - 3.0) / 1.6;
 
 const mzSeq = [];
 {
@@ -232,6 +245,12 @@ const g2Keys = [
   ...path(5.2, 8.4, 430, GRUNT_Y, 270, GRUNT_Y),
   { t: 8.6, o: 0 },
 ];
+const g3Keys = [{ t: 0, x: 404, y: GRUNT_Y, o: 0 }, { t: 3.0, o: 1 }, ...path(3.0, 4.6, 404, GRUNT_Y, 250, GRUNT_Y), { t: 4.9, o: 0 }];
+const e4Keys = [{ t: 0, x: 246, y: 120, o: 0 }, { t: 4.6, o: 1 }, { t: 5.1, o: 0 }];
+const snKeys = [{ t: 0, x: SN_X, y: -60, o: 0 }, { t: 10.2, o: 1 }, ...path(10.2, 10.5, SN_X, -60, SN_X, SN_Y, { ease: 'in' }), { t: 12.0, o: 0 }];
+const sbKeys = [{ t: 0, x: 352, y: -4, o: 0 }, { t: 11.0, o: 1 }, ...path(11.0, 11.25, 352, -4, 196, 112), { t: 11.25, o: 0 }];
+const abKeys = [{ t: 0, x: 232, y: 128, o: 0 }, { t: 11.5, o: 1 }, ...path(11.5, 11.8, 232, 128, 362, -4), { t: 11.8, o: 0 }];
+const e5Keys = [{ t: 0, x: 350, y: -18, o: 0 }, { t: 11.8, o: 1 }, { t: 12.3, o: 0 }];
 
 const mzKeys = [{ t: 0, x: 169, y: 131, o: 0 }];
 for (const s of SHOTS) {
@@ -241,7 +260,7 @@ for (const s of SHOTS) {
 
 const trKeys = [{ t: 0, x: 177, y: 133, o: 0 }];
 for (const s of SHOTS) {
-  const targetX = (s < 7 ? g1x(s + 0.15) : g2x(s + 0.15)) + 8;
+  const targetX = (s < 5 ? g3x(s + 0.15) : s < 7 ? g1x(s + 0.15) : g2x(s + 0.15)) + 8;
   trKeys.push({ t: s, x: 177, y: 133, o: 1 });
   trKeys.push(...path(s, s + 0.15, 177, 133, targetX, 136));
   trKeys.push({ t: s + 0.15, o: 0 });
@@ -283,6 +302,12 @@ const aMz = actor('mz', muzzleFrames, mzSeq, mzKeys, { frame: 0, x: 169, y: 131,
 const aAv = actor('av', avFrames, avSeq, avKeys, { frame: 0, x: 210, y: SIDEWALK_Y, o: 0 });
 const aBolt = actor('bolt', [boltLayer()], boltSeq, boltKeys, { frame: 0, x: 237, y: 137, o: 0 });
 const aE3 = actor('e3', explosionFrames().map(scale2), e3Seq, e3Keys, { frame: 0, x: 292, y: 92, o: 0 });
+const aG3 = actor('g3', gruntFrames(0), g3Seq, g3Keys, { frame: 2, x: 404, y: GRUNT_Y, o: 0 });
+const aE4 = actor('e4', explosionFrames(), e4Seq, e4Keys, { frame: 0, x: 246, y: 120, o: 0 });
+const aSn = actor('sn', gruntFrames(1), snSeq, snKeys, { frame: 0, x: SN_X, y: SN_Y, o: 0 });
+const aSb = actor('sb', [sniperBolt], sbSeq, sbKeys, { frame: 0, x: 352, y: -4, o: 0 });
+const aAb = actor('ab', [boltLayer()], abSeq, abKeys, { frame: 0, x: 232, y: 128, o: 0 });
+const aE5 = actor('e5', explosionFrames(), e5Seq, e5Keys, { frame: 0, x: 350, y: -18, o: 0 });
 
 // ---------- sky band (DESIGN §4c) ----------
 const W = 400, H = 248, DY = 80;
@@ -397,17 +422,18 @@ const css = [
   aAv.css,
   aBolt.css,
   aE3.css,
+  aG3.css, aE4.css, aSn.css, aSb.css, aAb.css, aE5.css,
   '',
 ].join('');
 
-const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="1000" height="620" role="img" shape-rendering="crispEdges" aria-label="Pixel-art cyberpunk city strip at night in the rain under a neon sign reading SHREYAS, hardware hacker, coder, designer. A hacker jumps into a wedge supercar and drives past project towers with neon corporate signs, turrets blast cyberpsychos, a boss blocks the road, the car transforms into a robot and both fight side by side, then fold up and drive off">` +
+const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="1000" height="620" role="img" shape-rendering="crispEdges" aria-label="Pixel-art cyberpunk city strip at night in the rain under a neon sign reading SHREYAS, hardware hacker, coder, designer. A hacker jumps into a wedge supercar and drives past project towers with neon corporate signs, turrets blast three cyberpsychos, a boss blocks the road, a sniper drops onto a rooftop sign, the car transforms into a robot and both fight side by side, then fold up and drive off">` +
   `<style>${css}</style>` +
   `<defs>${bg.defs}</defs>` +
   imgL(sky) +
   `<g class="carA">${imgL(carR)}</g><g class="carB">${imgL(carL)}</g>` +
   `<g transform="translate(0 ${DY})">` +
   bg.back +
-  aGlow.svg + aBoss.svg + aG1.svg + aG2.svg + aE1.svg + aE2.svg + aCar.svg + aRobot.svg + aBeam.svg + aTr.svg + aMz.svg + aAv.svg + aBolt.svg + aE3.svg +
+  aGlow.svg + aSn.svg + aE5.svg + aG3.svg + aE4.svg + aBoss.svg + aG1.svg + aG2.svg + aE1.svg + aE2.svg + aCar.svg + aRobot.svg + aBeam.svg + aTr.svg + aMz.svg + aAv.svg + aBolt.svg + aSb.svg + aAb.svg + aE3.svg +
   bg.front +
   `</g>` +
   imgL(halo, signX, signY, 'halo') + imgL(tube, signX, signY, 'tube') + imgL(hud) +
