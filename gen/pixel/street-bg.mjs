@@ -232,7 +232,8 @@ export function streetBackground({ sky: withSky = true, rain: withRain = true } 
     bldgMarkup +
     img(street) +
     dashMarkup;
-  const front = nearMarkup +
+  const front = // near curb props (bollards, hydrant, sign) removed: owner 2026-12-04
+   
     (withRain ? `<g class="rain">${[0, 400].map((x) => [-168, 0].map((y) => img(rain, x, y)).join('')).join('')}</g>` : '');
   return { css, defs, back, front };
 }

@@ -94,9 +94,21 @@ Owner: "only one strip as the city, not 4-5 … horizontally scroll like a platf
 - [ ] T6 [tool] Review at 1280/360 px → owner checkpoint
 
 - [x] T5b [me/oc] Owner tweaks 2026-11-27: robot repainted in the car's red paint (stripe, shin wheels, windshield chest, headlights), boss badass pass (horns, exhaust stacks, reactor, cannon), soldering iron on the ESP32 (beam-free)  ✔ strip seeked at 11.65 s + bench viewed; ALL ASSETS OK
-- [ ] T7 [?] Owner 2026-12-04: "in contribution city make the mech's chest shooter fire a laser in place; now it's boxes and the mech moves sideways" — contribution city was DROPPED this sprint (owner 2026-11-26). Ask: bring it back (R4/R6 + Action) with a laser, or keep it dropped?
+- [x] T7 Owner 2026-12-04 → Sprint 7: "in contribution city make the mech's chest shooter fire a laser in place; now it's boxes and the mech moves sideways" — contribution city was DROPPED this sprint (owner 2026-11-26). Ask: bring it back (R4/R6 + Action) with a laser, or keep it dropped?
+
+- [x] T5c [me] Owner 2026-12-04: curb props (bollards, hydrant, sign) under the road removed  ✔ strip seeked at 3.5 s
 
 **Done when:** check.mjs OK; preview shows the strip then buildings, bench, footer at 1280 and 360 px; owner approves.
+
+## Sprint 7 — contribution city returns, red mech fires a chest laser (owner 2026-12-04)
+
+Owner: "do contribution city with the new mech shooting lasers onto my contribution blocks"; earlier: "make the chest shooter fire a laser in place — now it's automatic boxes and the mech moves sideways". Stats billboard stays dropped.
+
+- [ ] T1 [me] SPEC: R4 + R6 + R14 back to Must (contribution city only, no stats); DESIGN §4d: red robot (sprites/mech.mjs idle frames) stands still at a fixed x on the street, its chest core fires a cyan laser beam (whole-pixel, steps) at the busiest windows one after another; each hit window flashes and bursts (≤3 flashes/s); loop length divides 18 s
+- [ ] T2 [oc] (R4,R14) `gen/contrib.mjs`: replace the patrol + box zaps with the standing robot and chest laser per §4d — check: `node gen/contrib.mjs --fixture` → `dist/contrib-game.svg`, check.mjs OK + [tool] frames seeked
+- [ ] T3 [oc] (R6) Restore `.github/workflows/update.yml` from commit a670fc6^ generating only contrib-game.svg (drop stats.mjs step) — check: YAML parse + diff read
+- [ ] T4 [me] (R12) README: contribution city after the workbench (output-branch URL) — check: preview at 1280/360 px
+- [ ] T5 [me] Push via gitcp, `gh workflow run update.yml`, check live → owner checkpoint
 
 ## Later milestones (not planned yet)
 
