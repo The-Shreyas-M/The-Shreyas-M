@@ -5,7 +5,7 @@ Keep under 60 lines. Replace old content; git keeps the history.
 ## CHECKPOINT 2026-12-04 — Sprint 7 built locally, waiting to push
 Built: contribution city back (`node gen/contrib.mjs`): red mech stands still at the street centre, chest laser fires at the 8 busiest days every 2 s, hit windows flash, burst, stay gold; daily Action restored (contrib only); README shows it after the workbench.
 Please test: `node gen/contrib.mjs --fixture` then open dist/contrib-game.svg — 8 shots in 18 s.
-Need from you: OK to push main (5 local commits incl. curb-props fix) and run `gh workflow run update.yml`? (recommended: yes)
+Need from you: OK to push main (6 local commits incl. curb-props fix) and run `gh workflow run update.yml`? (recommended: yes)
 Next sprint (proposed): none planned — v1.1 lamp head refinement if wanted.
 
 ## Start line (owner pastes this to run a sprint unattended)
@@ -23,7 +23,7 @@ Next sprint (proposed): none planned — v1.1 lamp head refinement if wanted.
 - Pixel-art direction (`docs/DESIGN.md` is the style law; `assets/hero.svg` the quality reference).
 - Sprites: `gen/pixel/sprites/mech.mjs` (parts as string grids, mirrored, then rim/shade/outline passes; exports FW/FH/TIMELINE/ANCHORS/mechFrames) and `gen/pixel/sprites/hero-char.mjs`. Uneven frame timing uses `spriteTimeline()` in `gen/pixel/sprite.mjs`.
 - Review a sprite as an upscaled PNG: `node gen/pixel/strip.mjs preview/x.png 4 6 [mech|char]`, then view the image.
-- Tests: `node gen/check.mjs` → ALL ASSETS OK · Deployed: yes, public since 2026-11-26; no Action any more (R4/R5/R6 dropped).
+- Tests: `node gen/check.mjs` → ALL ASSETS OK · Deployed: yes, public since 2026-11-26; daily Action restored locally in Sprint 7 (contrib only, not pushed yet).
 
 ## Next step
 
