@@ -108,7 +108,20 @@ Owner: "do contribution city with the new mech shooting lasers onto my contribut
 - [x] T2 [oc] (R4,R14) `gen/contrib.mjs`: replace the patrol + box zaps with the standing robot and chest laser per §4d — check: `node gen/contrib.mjs --fixture` → `dist/contrib-game.svg`, check.mjs OK + [tool] frames seeked  ✔ big-pickle 1st try (beam-free "unavailable"); 8 SHOT lines, 50 KB, origin 200,129, loop 18, ALL ASSETS OK; seeked 1.15 s + 13.25 s in browser (beam hits window, gold kept)
 - [x] T3 [oc] (R6) Restore `.github/workflows/update.yml` from commit a670fc6^ generating only contrib-game.svg (drop stats.mjs step) — check: YAML parse + diff read  ✔ big-pickle; diff vs a670fc6^ = header comment + stats step → rm stats.svg
 - [x] T4 [me] (R12) README: contribution city after the workbench (output-branch URL) — check: preview at 1280/360 px  ✔ README: contrib (output-branch URL) after the bench; preview 12/12 images load in order; 360 px: no sideways scroll (scrollWidth 360), contrib 278 px wide
-- [ ] T5 [me] Push via gitcp, `gh workflow run update.yml`, check live → owner checkpoint
+- [x] T5 [me] Push via gitcp, `gh workflow run update.yml`, check live → owner checkpoint  ✔ pushed d7c45b6..823b0da (privacy scan clean); push run 47311893937 success 15 s; output branch = contrib-game.svg 51 KB with the laser; owner 2026-12-04: "I like what I see"
+
+**Done when:** check.mjs OK; contrib-game.svg live with the chest laser; owner approves.  ✔ 2026-12-04
+
+## Sprint 8 — mech wanders and dances in contribution city (owner 2026-12-04)
+
+Owner: "make the mech move around a bit randomly, and maybe do a little dance". Keeps the §4d laser shots.
+
+- [ ] T1 [me] (R14) DESIGN §4e: seeded random wander along the street (whole-pixel steps, x 20..316, walk between shots, stop to fire; beam origin = current chest position), a short dance beat (e.g. 15.8–17.8 s) before the loop resets — owner OKs the beat list
+- [ ] T2 [me] (R14) Dance + walk frames in `gen/pixel/sprites/mech.mjs` (e.g. 4 dance: arm pump / side step / head bob; 2 walk) appended after idle so frame indices 0–10 stay — check: `node gen/pixel/strip.mjs` strip reviewed, mech.svg/city.svg unchanged
+- [ ] T3 [oc] (R4,R14) `gen/contrib.mjs`: wander path + per-shot origin + dance per §4e — check: `node gen/contrib.mjs --fixture` prints SHOT lines with origins, check.mjs OK + [tool] frames seeked
+- [ ] T4 [me] Push via gitcp, Action green, live check → owner checkpoint
+
+**Done when:** check.mjs OK; the mech wanders, fires from where it stands and dances, live; owner approves.
 
 ## Later milestones (not planned yet)
 

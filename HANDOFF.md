@@ -2,11 +2,9 @@
 
 Keep under 60 lines. Replace old content; git keeps the history.
 
-## CHECKPOINT 2026-12-04 — Sprint 7 built locally, waiting to push
-Built: contribution city back (`node gen/contrib.mjs`): red mech stands still at the street centre, chest laser fires at the 8 busiest days every 2 s, hit windows flash, burst, stay gold; daily Action restored (contrib only); README shows it after the workbench.
-Please test: `node gen/contrib.mjs --fixture` then open dist/contrib-game.svg — 8 shots in 18 s.
-Need from you: OK to push main (6 local commits incl. curb-props fix) and run `gh workflow run update.yml`? (recommended: yes)
-Next sprint (proposed): none planned — v1.1 lamp head refinement if wanted.
+## CHECKPOINT 2026-12-04 — Sprint 7 live, owner likes it; Sprint 8 planned
+Sprint 7 is live (823b0da): contribution city with the standing red mech firing a chest laser; daily Action back (contrib only).
+Owner next: mech wanders a bit randomly and does a little dance → Sprint 8 in TODO.md.
 
 ## Start line (owner pastes this to run a sprint unattended)
 
@@ -23,11 +21,11 @@ Next sprint (proposed): none planned — v1.1 lamp head refinement if wanted.
 - Pixel-art direction (`docs/DESIGN.md` is the style law; `assets/hero.svg` the quality reference).
 - Sprites: `gen/pixel/sprites/mech.mjs` (parts as string grids, mirrored, then rim/shade/outline passes; exports FW/FH/TIMELINE/ANCHORS/mechFrames) and `gen/pixel/sprites/hero-char.mjs`. Uneven frame timing uses `spriteTimeline()` in `gen/pixel/sprite.mjs`.
 - Review a sprite as an upscaled PNG: `node gen/pixel/strip.mjs preview/x.png 4 6 [mech|char]`, then view the image.
-- Tests: `node gen/check.mjs` → ALL ASSETS OK · Deployed: yes, public since 2026-11-26; daily Action restored locally in Sprint 7 (contrib only, not pushed yet).
+- Tests: `node gen/check.mjs` → ALL ASSETS OK · Deployed: yes, public since 2026-11-26; daily Action `update.yml` (contrib only) runs on push to gen/** and daily 03:17 UTC.
 
 ## Next step
 
-Sprint 7 T5: on owner OK, push via gitcp, `gh workflow run update.yml -R The-Shreyas-M/The-Shreyas-M`, wait for green, check output branch has contrib-game.svg, check live profile at 1280/360 px.
+Run Sprint 8 (TODO.md) in a NEW session: T1 = DESIGN §4e wander + dance beat list for the owner to OK.
 
 ## Gotchas found so far
 
