@@ -19,6 +19,10 @@
 </p>
 
 <p align="center">
+  <img src="https://raw.githubusercontent.com/The-Shreyas-M/The-Shreyas-M/output/contrib-game.svg" width="100%" alt="Contribution city: each day of the last year is a window, brighter for busier days; a red mech stands on the street and fires its chest laser at the busiest windows. Updated daily.">
+</p>
+
+<p align="center">
   <a href="https://iamshreyas.pages.dev"><img src="assets/portfolio.svg" width="48%" alt="Neon pixel sign: ENTER PORTFOLIO. Opens iamshreyas.pages.dev."></a>
   <a href="https://www.youtube.com/@The-Shreyas-M/"><img src="assets/youtube.svg" width="48%" alt="Neon pixel billboard: YouTube, The-Shreyas-M. Opens the YouTube channel."></a>
 </p>
