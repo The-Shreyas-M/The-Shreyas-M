@@ -5,7 +5,7 @@ Keep under 60 lines. Replace old content; git keeps the history.
 ## CHECKPOINT 2026-11-27 — Sprint 6 (one city strip) built, NOT pushed
 Built: `assets/city.svg` (gen/pixel/city.mjs, 400×248, 169 KB): SHREYAS sign fixed in the sky over the chase street; project towers carry neon corp signs; enemies: grunt wave at 3 s, 2 grunts, rooftop sniper on the ESP32-SYNTH sign, boss. README = strip → 7 buildings → bench → footer; daily Action removed. Owner tweaks done: red car-paint robot, badass boss, soldering iron on the bench.
 Please test: `node gen/preview.mjs`, open preview/index.html (preview server :8765) — the strip loops every 18 s.
-Need from you: (1) contribution city — you asked for a chest laser, but it was dropped this sprint: bring it back or keep dropped? (Recommended: keep dropped; the strip already has the fight.) (2) OK to push main (gitcp)? Recommended: yes. The old `output` branch can then be deleted on GitHub (recommended, nothing uses it).
+Pushed 2026-12-04 (d7c45b6). Need from you: (1) contribution city — you asked for a chest laser, but it was dropped this sprint: bring it back or keep dropped? (Recommended: keep dropped; the strip already has the fight.) (2) check the live profile.
 Next sprint (proposed): v1.1 polish from your notes (e.g. lamp head on the bench), or stop here.
 
 ## Start line (owner pastes this to run a sprint unattended)
