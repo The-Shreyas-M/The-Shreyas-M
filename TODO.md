@@ -104,7 +104,7 @@ Owner: "only one strip as the city, not 4-5 … horizontally scroll like a platf
 
 Owner: "do contribution city with the new mech shooting lasers onto my contribution blocks"; earlier: "make the chest shooter fire a laser in place — now it's automatic boxes and the mech moves sideways". Stats billboard stays dropped.
 
-- [ ] T1 [me] SPEC: R4 + R6 + R14 back to Must (contribution city only, no stats); DESIGN §4d: red robot (sprites/mech.mjs idle frames) stands still at a fixed x on the street, its chest core fires a cyan laser beam (whole-pixel, steps) at the busiest windows one after another; each hit window flashes and bursts (≤3 flashes/s); loop length divides 18 s
+- [x] T1 [me] SPEC: R4 + R6 + R14 back to Must (contribution city only, no stats); DESIGN §4d: red robot (sprites/mech.mjs idle frames) stands still at a fixed x on the street, its chest core fires a cyan laser beam (whole-pixel, steps) at the busiest windows one after another; each hit window flashes and bursts (≤3 flashes/s); loop length divides 18 s  ✔ SPEC R4/R6/R14 Must, DESIGN §4d (origin 200,129; 8 shots every 2 s), DECISIONS line
 - [ ] T2 [oc] (R4,R14) `gen/contrib.mjs`: replace the patrol + box zaps with the standing robot and chest laser per §4d — check: `node gen/contrib.mjs --fixture` → `dist/contrib-game.svg`, check.mjs OK + [tool] frames seeked
 - [ ] T3 [oc] (R6) Restore `.github/workflows/update.yml` from commit a670fc6^ generating only contrib-game.svg (drop stats.mjs step) — check: YAML parse + diff read
 - [ ] T4 [me] (R12) README: contribution city after the workbench (output-branch URL) — check: preview at 1280/360 px

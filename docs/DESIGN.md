@@ -81,6 +81,16 @@ Owner: one strip, platformer-style sideways scroll; the chase street with the bi
 - **Enemies:** §4a beats plus B2b (turrets out 2.8–3.2, grunt 3 runs in on the road 3.0, shots 3.6/4.1/4.6, explodes 4.6–5.1; turrets stay out until 8.6) and a rooftop sniper grunt during the stop (appears 10.2 on a roof, shoots 2 bolts at the robot 11.0/12.0, is hit by the robot beam 13.2, explodes 13.2–13.7). Flash limit §4a still holds.
 - **Size** ≤ 250 KB. Always animates.
 
+### 4d. Contribution city — chest laser (`gen/contrib.mjs` → `dist/contrib-game.svg`, R4/R14, Sprint 7)
+
+Owner 2026-12-04: the red mech does not move; its chest core fires a laser at the contribution windows.
+
+- **Canvas 400×168, scenery unchanged:** backdrop skyline, facade with the 53×7 window grid (window = 5×5 at x 15+week·7, y 44+weekday·7), roof sign CONTRIBUTION CITY + total, street. Idle window blinks stay.
+- **Robot:** `mechFrames()` idle frames 7–10 (red car paint), 0.25 s each, whole loop; fixed at top-left (168, 100). Chest origin O = (168 + coil.x, 100 + coil.y) = (200, 129).
+- **Targets:** the 8 busiest days (count desc, earlier date wins ties, count > 0), fired in date order so the beam sweeps through the year left → right.
+- **Shot k (k = 0..7) at ts = 1 + 2k s, loop 18 s:** charge ts−0.3 → ts (cyan plus-shaped glow on O) · beam ts → ts+0.4 (Bresenham line O → window centre, 1-px #ffe6f4 core, cyan #3ff0e6 halo pixels beside it, 3×3 muzzle at O) · hit flash ts → ts+0.2 (window 7×7 white) · burst ts+0.2 → ts+0.6 (ring of 8 pixels, radius 4 then 6) · window stays gold #ffd84a ts+0.6 → 17.6, then all reset. One flash per 2 s (≤ 3/s).
+- Every layer is a PNG data URI toggled by opacity keyframes with `steps(1,end)`; no reduced-motion freeze; ≤ 100 KB.
+
 ### 4b. Project buildings (`gen/pixel/buildings.mjs`, R7)
 
 Interface (decided 2026-11-24): every building is exactly **72 px wide**, height per building below, ground contact = row `h-1`. The module exports pure functions only and writes files only under a main guard (`if (import.meta.url === pathToFileURL(process.argv[1]).href)`), so the chase scene can import it with no side effects:
