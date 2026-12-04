@@ -2,9 +2,11 @@
 
 Keep under 60 lines. Replace old content; git keeps the history.
 
-## CHECKPOINT 2026-12-04 — Sprint 6 live; Sprint 7 planned
-Sprint 6 is live (d7c45b6): one city strip, red car-paint robot, badass boss, soldering iron. After that: curb props under the road removed (committed, push with Sprint 7 or on request).
-Owner wants contribution city BACK with the new red mech standing still and firing a chest laser at the contribution windows → Sprint 7 in TODO.md (stats billboard stays dropped).
+## CHECKPOINT 2026-12-04 — Sprint 7 built locally, waiting to push
+Built: contribution city back (`node gen/contrib.mjs`): red mech stands still at the street centre, chest laser fires at the 8 busiest days every 2 s, hit windows flash, burst, stay gold; daily Action restored (contrib only); README shows it after the workbench.
+Please test: `node gen/contrib.mjs --fixture` then open dist/contrib-game.svg — 8 shots in 18 s.
+Need from you: OK to push main (5 local commits incl. curb-props fix) and run `gh workflow run update.yml`? (recommended: yes)
+Next sprint (proposed): none planned — v1.1 lamp head refinement if wanted.
 
 ## Start line (owner pastes this to run a sprint unattended)
 
@@ -25,7 +27,7 @@ Owner wants contribution city BACK with the new red mech standing still and firi
 
 ## Next step
 
-Run Sprint 7 (TODO.md) in a NEW session: T1 = SPEC/DESIGN §4d for the chest-laser contribution city. Old Action file: `git show a670fc6^:.github/workflows/update.yml`.
+Sprint 7 T5: on owner OK, push via gitcp, `gh workflow run update.yml -R The-Shreyas-M/The-Shreyas-M`, wait for green, check output branch has contrib-game.svg, check live profile at 1280/360 px.
 
 ## Gotchas found so far
 
@@ -33,7 +35,7 @@ Run Sprint 7 (TODO.md) in a NEW session: T1 = SPEC/DESIGN §4d for the chest-las
 
 - A worker once ran `git checkout --` on files I had edited (observation 0014): commit first; every brief says "never run git". `gen/pixel/bldg/` = one file per building so workers run in parallel safely.
 
-- opencode/beam-free works again (2026-11-24) and did the T3 scene; opencode/big-pickle is the fallback.
+- opencode/beam-free said "Model unavailable" on 2026-12-04; opencode/big-pickle did S7 T2+T3 first try.
 - The `preview` launch config (`.claude/launch.json`, python http.server 8765) works with preview_start; starting a background server from Bash is refused.
 - The built-in browser runs with reduced motion on. To see animation frames, delete the stylesheet's @media rules in the page and seek: `document.getAnimations().forEach(a=>{a.pause();a.currentTime=ms})`.
 - Pixel art: whole-pixel motion only (`steps()`); embed PNG layers as data URIs; never hand-write vector illustration again (rejected). Dark navy on the night city disappears: keep sprites bright enough.
