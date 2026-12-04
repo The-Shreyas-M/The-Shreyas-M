@@ -3,13 +3,16 @@ import { fileURLToPath } from 'node:url';
 import { Layer, bayer, rng, text, textWidth } from './pixel/px.mjs';
 import { sheet, spriteSvg, spriteTimeline } from './pixel/sprite.mjs';
 import { mechFrames, FW, FH, ANCHORS } from './pixel/sprites/mech.mjs';
-import { moveCss, path } from './pixel/track.mjs';
 import { loadContrib, wantsFixture } from './lib/github.mjs';
 
 const c = await loadContrib({ fixture: wantsFixture() });
 
 const W = 400, H = 168;
 const SKY = ['#07041a', '#120836', '#230b4f', '#3d0f5e', '#661466', '#9c1d6c', '#c8306f'];
+const LOOP = 18;
+const RX = 168, RY = 100;                                  // robot top-left
+const OX = RX + ANCHORS.coil[0], OY = RY + ANCHORS.coil[1]; // chest origin = 200,129
+const CORE = '#ffe6f4', CYAN = '#3ff0e6', GOLD = '#ffd84a';
 
 // 1. Backdrop
 const backdrop = new Layer(W, H);
@@ -66,43 +69,77 @@ block.rect(0, 100, 400, 1, '#4a3a7a');
 block.rect(0, 104, 400, 64, '#0c0620');
 for (let x = 0; x < 400; x += 20) block.rect(x, 150, 8, 1, '#ffd84a');
 
-// 3. Mech patrol assets
-const frames = mechFrames();
-const sh = sheet(frames);
-const seq = [];
-for (let i = 0; i < 10; i++) seq.push([7, 0.4], [8, 0.4], [9, 0.4], [10, 0.4]);
+// 3. Robot
+const frames = mechFrames(); const sh = sheet(frames);
+const seq = []; for (let i = 0; i < 18; i++) seq.push([7, 0.25], [8, 0.25], [9, 0.25], [10, 0.25]);
 const mechCss = spriteTimeline('mechi', FW, seq, { rest: 7 }).css;
-const patrolCss = moveCss('patrol', [...path(0, 8, -20, 100, 356, 100, { fps: 10 }), ...path(8, 16, 356, 100, -20, 100, { fps: 10 })], { total: 16, rest: { x: 168, y: 100 } });
+const robot = spriteSvg(sh.uri(), FW, FH, 11, RX, RY, 'mechi');
 
-// 4. Zaps
-const topDays = [...c.days].sort((a, b) => b.count - a.count || a.date.localeCompare(b.date)).slice(0, 6);
-const zaps = [...topDays].sort((a, b) => a.week - b.week || a.weekday - b.weekday || a.date.localeCompare(b.date)).map((d, k) => {
-  const wx = 15 + d.week * 7 + 2;
-  const wy = 44 + d.weekday * 7 + 2;
-  let rx = wx - ANCHORS.coil[0];
-  const cr = Math.min(356, Math.max(-20, rx));
-  const tz = k < 3 ? (cr + 20) / 376 * 8 : 8 + (356 - cr) / 376 * 8;
-  return { d, k, wx, wy, rx, cr, tz };
-});
+// Targets
+const targets = c.days.filter((d) => d.count > 0)
+  .sort((a, b) => b.count - a.count || a.date.localeCompare(b.date)).slice(0, 8)
+  .sort((a, b) => a.date.localeCompare(b.date))
+  .map((d, k) => ({ d, k, wx: 15 + d.week * 7, wy: 44 + d.weekday * 7, tx: 15 + d.week * 7 + 2, ty: 44 + d.weekday * 7 + 2, ts: 1 + 2 * k }));
 
-const pct = (t) => +((t / 16) * 100).toFixed(3);
-function zapKf(name, tz, dur) {
-  const end = tz + dur;
-  const m = new Map();
-  m.set(0, 0);
-  m.set(tz, 1);
-  m.set(end, 0);
-  m.set(16, 0);
-  const sorted = [...m.entries()].sort((a, b) => a[0] - b[0]);
-  return `@keyframes ${name}{${sorted.map(([t, o]) => `${pct(t)}%{opacity:${o}}`).join('')}}`;
+const pct = (t) => +((t / LOOP) * 100).toFixed(3);
+let css2 = '';
+function onOff(cls, t0, t1) {
+  css2 += `.${cls}{opacity:0;animation:${cls}-k ${LOOP}s steps(1,end) infinite}` +
+    `@keyframes ${cls}-k{0%{opacity:0}${pct(t0)}%{opacity:1}${pct(t1)}%{opacity:0}100%{opacity:0}}\n`;
 }
 
-let zapCss = '';
-for (const z of zaps) {
-  zapCss += `.z${z.k},.zap${z.k}{animation:zap${z.k} 16s steps(1,end) infinite}\n`;
-  zapCss += zapKf(`zap${z.k}`, z.tz, 0.25) + '\n';
-  zapCss += `.f${z.k},.flash${z.k}{animation:flash${z.k} 16s steps(1,end) infinite}\n`;
-  zapCss += zapKf(`flash${z.k}`, z.tz, 0.5) + '\n';
+function line(x0, y0, x1, y1) {
+  const pts = []; let dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1, e = dx + dy;
+  for (;;) { pts.push([x0, y0]); if (x0 === x1 && y0 === y1) break; const e2 = 2 * e; if (e2 >= dy) { e += dy; x0 += sx; } if (e2 <= dx) { e += dx; y0 += sy; } }
+  return pts;
+}
+
+const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
+const gdImgs = [];
+const shotImgs = [];
+for (const t of targets) {
+  const { k, wx, wy, tx, ty, ts } = t;
+
+  // a. charge
+  const ch = new Layer(W, H);
+  ch.rect(OX - 1, OY - 1, 3, 3, CORE);
+  ch.px(OX - 2, OY, CYAN); ch.px(OX + 2, OY, CYAN); ch.px(OX, OY - 2, CYAN); ch.px(OX, OY + 2, CYAN);
+  ch.px(OX - 3, OY, CYAN, 0.5); ch.px(OX + 3, OY, CYAN, 0.5); ch.px(OX, OY - 3, CYAN, 0.5); ch.px(OX, OY + 3, CYAN, 0.5);
+  onOff(`ch${k}`, ts - 0.3, ts);
+
+  // b. beam
+  const bm = new Layer(W, H);
+  const pts = line(OX, OY, tx, ty);
+  for (const [x, y] of pts) { bm.px(x + 1, y, CYAN, 0.6); bm.px(x - 1, y, CYAN, 0.6); bm.px(x, y + 1, CYAN, 0.6); bm.px(x, y - 1, CYAN, 0.6); }
+  for (const [x, y] of pts) bm.px(x, y, CORE, 1);
+  bm.rect(OX - 1, OY - 1, 3, 3, CORE);
+  onOff(`bm${k}`, ts, ts + 0.4);
+
+  // c. hit
+  const ht = new Layer(W, H);
+  ht.rect(wx - 1, wy - 1, 7, 7, CORE);
+  onOff(`ht${k}`, ts, ts + 0.2);
+
+  // d. burst A
+  const ba = new Layer(W, H);
+  for (const [dx, dy] of dirs) ba.px(tx + dx * 4, ty + dy * 4, CYAN);
+  for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) ba.px(tx + dx * 4, ty + dy * 4, CORE);
+  onOff(`ba${k}`, ts + 0.2, ts + 0.4);
+
+  // e. burst B
+  const bb = new Layer(W, H);
+  for (const [dx, dy] of dirs) bb.px(tx + dx * 6, ty + dy * 6, CYAN, 0.7);
+  onOff(`bb${k}`, ts + 0.4, ts + 0.6);
+
+  // f. charged
+  const gd = new Layer(W, H);
+  gd.rect(wx, wy, 5, 5, GOLD);
+  gd.px(wx, wy, CORE);
+  onOff(`gd${k}`, ts + 0.6, 17.6);
+
+  const img = (L, cls) => `<image x="0" y="0" width="400" height="168" class="${cls}" href="${L.uri()}"/>`;
+  gdImgs.push(img(gd, `gd${k}`));
+  shotImgs.push(img(ch, `ch${k}`), img(bm, `bm${k}`), img(ht, `ht${k}`), img(ba, `ba${k}`), img(bb, `bb${k}`));
 }
 
 // 5. Blink
@@ -115,47 +152,32 @@ for (let i = shuffled.length - 1; i > 0; i--) {
 }
 const blinkDays = shuffled.slice(0, 8);
 
-// Build rects
-const flashRects = zaps.map((z) =>
-  `<rect class="flash f${z.k} flash${z.k}" x="${z.wx - 2}" y="${z.wy - 2}" width="5" height="5" fill="#ffe6f4"/>`
-).join('');
-
 const blinkRects = blinkDays.map((d, i) => {
   const x = 15 + d.week * 7, y = 44 + d.weekday * 7;
   return `<rect class="blink" x="${x}" y="${y}" width="5" height="5" fill="#1b1430" style="animation-delay:${i * 0.45}s"/>`;
-}).join('');
-
-const beamRects = zaps.map((z) => {
-  const h = (100 + ANCHORS.coil[1]) - (z.wy + 3);
-  return `<rect class="zap z${z.k} zap${z.k}" x="${z.wx}" y="${z.wy + 3}" width="1" height="${h}" fill="#3ff0e6"/>` +
-    `<rect class="zap z${z.k} zap${z.k}" x="${z.wx - 1}" y="${z.wy + 3}" width="3" height="${h}" fill="#3ff0e6" opacity="0.35"/>`;
 }).join('');
 
 // CSS
 const css = [
   'image{image-rendering:pixelated;image-rendering:crisp-edges}',
   mechCss,
-  patrolCss,
-  '.zap{opacity:0}',
-  '.flash{opacity:0}',
-  zapCss,
+  css2,
   '.blink{opacity:0;animation:blink 3.7s steps(1,end) infinite}',
   '@keyframes blink{0%{opacity:0}50%{opacity:1}56%{opacity:0}100%{opacity:0}}',
   '',
 ].join('\n');
 
-const patrolGroup = `<g class="patrol">${spriteSvg(sh.uri(), FW, FH, 11, 0, 0, 'mechi')}</g>`;
-
-let svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 168" width="1000" height="420" shape-rendering="crispEdges" role="img" aria-label="Contribution city: ${c.total} contributions in the last year as lit windows; a mech patrols the street and zaps the busiest days">`;
+let svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 168" width="1000" height="420" shape-rendering="crispEdges" role="img" aria-label="Contribution city: ${c.total} contributions in the last year as lit windows; a red mech stands on the street and fires its chest laser at the busiest days">`;
 svg += `<style>${css}</style>`;
 svg += `<image x="0" y="0" width="400" height="168" href="${backdrop.uri()}"/>`;
 svg += `<image x="0" y="0" width="400" height="168" href="${block.uri()}"/>`;
-svg += flashRects;
 svg += blinkRects;
-svg += beamRects;
-svg += patrolGroup;
+svg += gdImgs.join('');
+svg += robot;
+svg += shotImgs.join('');
 svg += `</svg>`;
 
 mkdirSync(fileURLToPath(new URL('../dist/', import.meta.url)), { recursive: true });
 writeFileSync(fileURLToPath(new URL('../dist/contrib-game.svg', import.meta.url)), svg);
-console.log('WROTE dist/contrib-game.svg', Math.round(svg.length / 1024) + ' KB', 'days=' + c.days.length, 'zaps=' + zaps.length, 'first-zap-t=' + zaps[0].tz.toFixed(2));
+for (const t of targets) console.log(`SHOT ${t.k} t=${t.ts.toFixed(1)} target=${t.tx},${t.ty} date=${t.d.date} count=${t.d.count}`);
+console.log('WROTE dist/contrib-game.svg', Math.round(svg.length / 1024) + ' KB', 'days=' + c.days.length, 'shots=' + targets.length, 'origin=' + OX + ',' + OY, 'loop=' + LOOP);
