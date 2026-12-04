@@ -32,16 +32,22 @@ const P = {
   r: '#ff3355', e: '#5a1830', // LED on / LED off
   v: '#1c7f8c', // visor (swapped per frame)
   g: '#3a8a9a', // unlit trace
+  // car paint (same ramp as sprites/car.mjs PAINT): the robot IS the red car, so its armour wears the paint
+  A: '#3a0a24', B: '#6e1240', C: '#b0205a', D: '#e8407a', E: '#ffa0c0',
+  m: '#7a6ab0', n: '#b8aee0', // steel hub / bright steel
 };
+const PAINT = [P.A, P.B, P.C, P.D, P.E];
+// armour parts are authored in metal digits 1-5 and converted to paint here (rows from..to-1)
+const paint = (rows, from = 0, to = rows.length) => rows.map((r, j) => (j >= from && j < to ? r.replace(/[1-5]/g, (d) => 'ABCDE'[d - 1]) : r));
 const OUTLINE = '#05030c', RIM = '#ff3fa4', RIM2 = '#8ff6ff';
 
 // ---------- part grids ----------
 const mirror = (half, odd = false) => half.map((r) => r + [...r].reverse().join('').slice(odd ? 1 : 0));
 const flip = (rows) => rows.map((r) => [...r].reverse().join(''));
 
-const HEAD = mirror([
-  '....222',
-  '...2344',
+const HEAD = paint(mirror([
+  '2...222',
+  '23.2344',
   '..23454',
   '.234444',
   'k2xxxxx',
@@ -50,14 +56,14 @@ const HEAD = mirror([
   '.233434',
   '..23443',
   '...2313',
-]); // 14 x 10
+])); // 14 x 10 — horn fins at the outer top corners
 const ANTENNA = ['r', '3', '2']; // 1 x 3
 
-const TORSO = mirror([
+const TORSO = paint(mirror([
   '..222222222',
-  '.2344444444',
-  '23455554444',
-  '23444443222',
+  '.234dddddcd',
+  '2345ddddddd',
+  '2wy44443222',
   '23444432yyy',
   '.234432ydcc',
   '.234432ycww',
@@ -72,7 +78,7 @@ const TORSO = mirror([
   '....2341222',
   '....23kkk33',
   '.....222222',
-]); // 22 x 18
+]), 0, 12); // 22 x 18 — windshield chest, headlights, red armour; steel abdomen
 
 const PELVIS = mirror([
   '..23333',
@@ -82,17 +88,17 @@ const PELVIS = mirror([
 ]); // 14 x 4
 
 // right-side parts (mirrored for the left)
-const PAULDRON = [
+const PAULDRON = paint([
   '.222222.',
   '23444452',
-  '2kkkkkk2',
+  '2yyyyyy2',
   '23444432',
   '23444442',
   '.233332.',
   '..2222..',
-]; // 8 x 7
+]); // 8 x 7 — fender with a yellow racing stripe
 const UPPER_ARM = ['2342', '2342', '2332', '2342', '1221', '.11.']; // 4 x 6
-const FOREARM = [
+const FOREARM = paint([
   '233332',
   '234442',
   '23cc42',
@@ -100,7 +106,7 @@ const FOREARM = [
   '234442',
   '233332',
   '.1221.',
-]; // 6 x 7
+], 0, 6); // 6 x 7
 const HAND = ['2342.', '2.2.2', '1.1.1']; // 5 x 3
 const ARM_FOLDED = [
   '2333333332',
@@ -108,19 +114,19 @@ const ARM_FOLDED = [
   '2333333332',
   '.11111111.',
 ]; // 10 x 4 — forearm tucked flat
-const THIGH = ['233342', '234442', '234442', '233332', '234442', '233332', '.1111.']; // 6 x 7
+const THIGH = paint(['233342', '234442', '234442', '233332', '234442', '233332', '.1111.'], 0, 6); // 6 x 7
 const KNEE = ['.23332.', '2345542', '.2kk22.']; // 7 x 3
-const SHIN = [
+const SHIN = paint([
   '2334442',
-  '2344442',
-  '23kk442',
-  '2344442',
-  '2344442',
-  '2333332',
+  '23xxx42',
+  '2xmnmx2',
+  '2xncnx2',
+  '2xmnmx2',
+  '23xxx32',
   '.23432.',
   '.22222.',
-]; // 7 x 8
-const FOOT = ['..233332..', '.23444442.', '2333333332', '1111111111']; // 10 x 4
+]); // 7 x 8 — a car wheel on each shin
+const FOOT = paint(['..233332..', '.23444442.', '2333333332', '1111111111'], 0, 3); // 10 x 4
 
 // dev board, side-on: 44 x 9 (headers, MCU, cap, LED on a PCB)
 const BOARD = [
@@ -172,13 +178,13 @@ function finish(cv) {
     const col = cv.get(x, y);
     if (col === null) continue;
     let c = rgb(col);
-    const ri = RAMP.indexOf(col);
+    const ramp = PAINT.includes(col) ? PAINT : RAMP, ri = ramp.indexOf(col);
     const lit = glowCols.has(col.toLowerCase());
     if (!lit) {
       if (!solid(x + 1, y)) c = mix(c, rgb(y % 7 < 4 ? RIM : RIM2), 0.55); // neon key light from the right
       else if (!solid(x + 2, y) && bayer(x, y) < 0.25) c = mix(c, rgb(RIM), 0.2);
-      else if (!solid(x - 1, y) || (!solid(x - 2, y) && bayer(x, y) < 0.5)) c = ri > 0 ? rgb(RAMP[ri - 1]) : mix(c, [0, 0, 0], 0.3);
-      else if (!solid(x, y - 1) && ri >= 0 && ri < 4) c = rgb(RAMP[ri + 1]); // top light
+      else if (!solid(x - 1, y) || (!solid(x - 2, y) && bayer(x, y) < 0.5)) c = ri > 0 ? rgb(ramp[ri - 1]) : mix(c, [0, 0, 0], 0.3);
+      else if (!solid(x, y - 1) && ri >= 0 && ri < 4) c = rgb(ramp[ri + 1]); // top light
     }
     L.px(x, y, c);
   }

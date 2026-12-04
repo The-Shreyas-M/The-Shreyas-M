@@ -155,28 +155,42 @@ for (let y = 104; y <= 106; y++) for (let x = 278; x <= 342; x++) if (bayer(x, y
 for (let y = 96; y <= 100; y++) base.px(94, y, '#ff2e88');
 for (let x = 94; x <= 110; x++) base.px(x, 100, '#ff2e88');
 
-// soldering station at 256,88
+// soldering iron on the ESP32 (tip at 66,86)
 {
-  base.rect(256, 88, 12, 16, '#2e2350');
-  for (let y = 88; y < 104; y++) { base.px(255, y, OUT); base.px(268, y, OUT); }
-  for (let x = 256; x < 268; x++) { base.px(x, 87, OUT); base.px(x, 104, OUT); }
-  for (let y = 89; y < 104; y++) base.px(267, y, '#7a6ab0');
-  base.rect(258, 90, 2, 2, '#ff3355');
-  for (let i = 0; i < 16; i++) base.rect(262, 72 + i, 4, 1, i % 2 === 0 ? '#b8aee0' : '#4a3a7a');
-  {
-    let x = 264, y = 70;
-    const dx = Math.abs(250 - 264), dy = Math.abs(86 - 70);
-    const sx = 264 < 250 ? 1 : -1, sy = 70 < 86 ? 1 : -1;
+  const seg = (x0, y0, x1, y1, w, col) => {
+    let x = x0, y = y0;
+    const dx = Math.abs(x1 - x0), dy = Math.abs(y1 - y0);
+    const sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1;
     let err = dx - dy;
     while (true) {
-      base.px(x, y, '#b8aee0');
-      if (x === 250 && y === 86) break;
+      base.rect(x, y, w, w, col);
+      if (x === x1 && y === y1) break;
       const e2 = 2 * err;
       if (e2 > -dy) { err -= dy; x += sx; }
       if (e2 < dx) { err += dx; y += sy; }
     }
-  }
-  base.rect(250, 86, 2, 2, '#ff8a3d');
+  };
+  base.rect(95, 92, 14, 12, '#2e2350');
+  for (let y = 92; y <= 103; y++) { base.px(94, y, OUT); base.px(109, y, OUT); }
+  for (let x = 95; x <= 108; x++) { base.px(x, 91, OUT); base.px(x, 104, OUT); }
+  for (let y = 92; y <= 103; y++) base.px(108, y, '#7a6ab0');
+  base.rect(97, 94, 2, 2, '#ff3355');
+  base.rect(101, 94, 5, 2, '#ffd84a');
+  seg(99, 91, 99, 70, 1, '#ff2e88');
+  seg(99, 70, 92, 66, 1, '#ff2e88');
+  seg(69, 81, 91, 59, 5, '#05030c');
+  seg(77, 74, 89, 62, 3, '#b0205a');
+  seg(79, 73, 91, 61, 1, '#e8407a');
+  seg(77, 76, 88, 65, 1, '#6e1240');
+  seg(80, 73, 82, 71, 1, '#05030c');
+  seg(70, 81, 77, 74, 2, '#7a6ab0');
+  seg(71, 80, 77, 74, 1, '#b8aee0');
+  seg(67, 85, 69, 83, 1, '#ff8a3d');
+  base.px(66, 86, '#ffe6f4');
+  const mask = new Array(9 * 9).fill(0);
+  mask[40] = 1;
+  glow(base, mask, 9, 9, 62, 82, '#ff8a3d', 3, 0.6);
+  base.rect(65, 86, 3, 1, '#ffd84a');
 }
 
 // light cone (drawn last onto base)
@@ -302,7 +316,7 @@ const css = [
   '.bob{animation:bob 2s steps(2) infinite}@keyframes bob{0%{transform:translateY(0)}50%{transform:translateY(-2px)}}',
 ].join('\n');
 
-const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 140" width="1000" height="350" role="img" aria-label="Pixel-art hardware workbench at night: an ESP32 board, a synth with a bar meter, a hovering drone and an oscilloscope tracing a sine wave." shape-rendering="crispEdges">
+const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 140" width="1000" height="350" role="img" aria-label="Pixel-art hardware workbench at night: an ESP32 board being soldered with a glowing iron, a synth with a bar meter, a hovering drone and an oscilloscope tracing a sine wave." shape-rendering="crispEdges">
 <style>
 ${css}
 
@@ -314,7 +328,7 @@ ${spriteSvg(meterSheet.uri(), 40, 10, 4, 200, 77, 'meter')}
 ${spriteSvg(led1Sheet.uri(), 2, 2, 2, 86, 89, 'led1')}
 ${spriteSvg(led2Sheet.uri(), 2, 2, 2, 244, 78, 'led2')}
 ${spriteSvg(led3Sheet.uri(), 2, 2, 2, 352, 90, 'led3')}
-${spriteSvg(smokeSheet.uri(), 12, 24, 6, 244, 46, 'smoke')}
+${spriteSvg(smokeSheet.uri(), 12, 24, 6, 60, 60, 'smoke')}
 </svg>`;
 
 writeFileSync(fileURLToPath(new URL('../../assets/bench.svg', import.meta.url)), svg);
@@ -324,6 +338,6 @@ console.log('BOX scope 270,36,100,68');
 console.log('BOX drone 150,16,64,20');
 console.log('BOX rack 20,24,80,52');
 console.log('BOX lamp 104,46,48,58');
-console.log('BOX solder 250,70,18,34');
+console.log('BOX solder 62,59,47,45');
 console.log('BOX poster 190,20,44,30');
 console.log('WROTE assets/bench.svg', Math.round(svg.length / 1024) + ' KB');

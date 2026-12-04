@@ -141,7 +141,14 @@ function boss({ legs, bob = 0, lean = 0, charge = false }) {
   // barrel torso with armour plates
   cv.ellipse(hx, 27 + bob, 11, 11, BOSS_J[1]);
   for (let y = 18 + bob; y <= 36 + bob; y += 4) for (let x = hx - 9; x <= hx + 9; x++) if (cv.get(x, y) === BOSS_J[1]) cv.set(x, y, BOSS_J[2]);
-  cv.rect(hx - 4, 24 + bob, 7, 7, METAL[2]); cv.rect(hx - 2, 26 + bob, 3, 3, charge ? YEL : RED); // reactor plate
+  cv.rect(hx - 5, 23 + bob, 9, 9, METAL[1]); cv.rect(hx - 4, 24 + bob, 7, 7, METAL[2]);       // reactor plate
+  cv.rect(hx - 3, 25 + bob, 5, 5, PINK); cv.rect(hx - 2, 26 + bob, 3, 3, charge ? YEL : RED); cv.set(hx - 1, 27 + bob, CORE);
+  for (const dx of [-7, 6]) for (let k = 0; k < 3; k++) cv.set(hx + dx, 20 + bob + k * 4, METAL[4]);             // rivets
+  // exhaust stacks on the back, hot tips (badass pass 2026-12-04)
+  for (const [ex, top] of [[hx + 3, 4], [hx + 7, 7]]) {
+    cv.rect(ex, top + bob, 3, 14, METAL[2]); cv.rect(ex + 2, top + bob, 1, 14, METAL[3]);
+    cv.rect(ex, top + bob, 3, 1, METAL[4]); cv.rect(ex, top - 1 + bob, 3, 1, charge ? YEL : ORA);
+  }
   // spine cables (glowing) arching over the back
   for (let i = 0; i < 3; i++) cv.line(hx + 6 + i * 2, 15 + bob, hx + 10 + i, 24 + bob + i * 2, i === 1 ? PINK : ORA, 1);
   cv.rect(hx - 10, hy - 1, 21, 3, METAL[1]);                                    // armoured belt
@@ -150,14 +157,23 @@ function boss({ legs, bob = 0, lean = 0, charge = false }) {
   const gx = hx - 12, gy = 12 + bob;
   cv.ellipse(gx + 4, gy + 4, 4, 4.4, SKIN[2]);
   cv.rect(gx, gy + 5, 6, 3, METAL[3]);
-  cv.set(gx, gy + 3, RED); cv.set(gx + 1, gy + 3, RED); cv.set(gx + 3, gy + 3, RED);
-  for (let i = 0; i < 5; i++) cv.line(gx + 2 + i, gy + 1, gx + 5 + i, gy - 3 - (i % 2), ORA); // swept fin
+  cv.rect(gx - 1, gy + 2, 7, 2, '#05030c');                                                  // visor slit
+  cv.set(gx, gy + 2, RED); cv.set(gx + 1, gy + 2, CORE); cv.set(gx + 2, gy + 2, RED); cv.set(gx + 4, gy + 2, RED);
+  cv.set(gx - 1, gy + 3, RED); cv.set(gx - 2, gy + 3, RED);                                  // eye glow trail
+  for (let x = gx; x <= gx + 5; x += 2) cv.set(x, gy + 8, METAL[4]);                         // jaw teeth
+  // horns: curve back and up
+  cv.line(gx + 1, gy + 1, gx - 2, gy - 4, METAL[4], 2); cv.line(gx - 2, gy - 4, gx - 1, gy - 8, METAL[4]); cv.set(gx - 1, gy - 9, CORE);
+  cv.line(gx + 6, gy, gx + 9, gy - 5, METAL[3], 2); cv.line(gx + 9, gy - 5, gx + 8, gy - 9, METAL[3]);
   // shoulder plate + cannon forearm aimed left
-  cv.ellipse(hx - 9, 19 + bob, 5, 4, METAL[3]);
+  cv.ellipse(hx - 9, 19 + bob, 6, 5, METAL[3]); cv.ellipse(hx - 9, 18 + bob, 4, 3, METAL[4]);
+  for (const [sx, h] of [[-13, 5], [-9, 7], [-5, 5]]) cv.line(hx + sx, 15 + bob, hx + sx + 1, 15 + bob - h, METAL[4], 2); // shoulder spikes
   cv.line(hx - 10, 21 + bob, hx - 14, 28 + bob, METAL[2], 4);
   cv.line(hx - 14, 30 + bob, hx - 24, 30 + bob, METAL[2], 5);
   for (let x = hx - 22; x <= hx - 15; x += 3) cv.line(x, 28 + bob, x, 32 + bob, METAL[1]);   // cooling rings
-  cv.rect(hx - 25, 29 + bob, 2, 3, charge ? YEL : RED);                                       // muzzle glow
+  cv.line(hx - 15, 34 + bob, hx - 23, 34 + bob, METAL[1], 2);                                 // under-barrel
+  cv.rect(hx - 20, 28 + bob, 2, 5, YEL);                                                      // hazard band
+  cv.rect(hx - 26, 28 + bob, 3, 5, METAL[3]); cv.rect(hx - 26, 29 + bob, 2, 3, charge ? YEL : RED); // muzzle glow
+  if (charge) { cv.set(hx - 27, 30 + bob, CORE); cv.set(hx - 27, 29 + bob, YEL); cv.set(hx - 27, 31 + bob, YEL); }
   return cv;
 }
 

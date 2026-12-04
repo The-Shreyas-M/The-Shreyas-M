@@ -93,6 +93,9 @@ Owner: "only one strip as the city, not 4-5 … horizontally scroll like a platf
 - [x] T5 [me] (R12) README: strip → 7 buildings → workbench → footer; remove stats billboard, contribution city, `.github/workflows/update.yml` (owner dropped R4/R5/R6/R14) — check: preview shows 4 sections, links work  ✔ README = city → 7 buildings → bench → footer (11 images load); update.yml removed; 360 px: buildings 4+3, no sideways scroll
 - [ ] T6 [tool] Review at 1280/360 px → owner checkpoint
 
+- [x] T5b [me/oc] Owner tweaks 2026-11-27: robot repainted in the car's red paint (stripe, shin wheels, windshield chest, headlights), boss badass pass (horns, exhaust stacks, reactor, cannon), soldering iron on the ESP32 (beam-free)  ✔ strip seeked at 11.65 s + bench viewed; ALL ASSETS OK
+- [ ] T7 [?] Owner 2026-12-04: "in contribution city make the mech's chest shooter fire a laser in place; now it's boxes and the mech moves sideways" — contribution city was DROPPED this sprint (owner 2026-11-26). Ask: bring it back (R4/R6 + Action) with a laser, or keep it dropped?
+
 **Done when:** check.mjs OK; preview shows the strip then buildings, bench, footer at 1280 and 360 px; owner approves.
 
 ## Later milestones (not planned yet)
