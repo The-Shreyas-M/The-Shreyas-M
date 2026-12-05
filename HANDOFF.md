@@ -2,11 +2,9 @@
 
 Keep under 60 lines. Replace old content; git keeps the history.
 
-## CHECKPOINT 2026-12-05 — Sprint 8 built locally, push needs your OK
-Built: walk + dance frames (`mechMoveFrames()`, indices 11–16; other scenes byte-identical) · mech walks 168→316→165 between the 8 laser shots, firing from its chest wherever it stands · dances 15.8–17.8 s (fists up, squat, pump, kick).
-Please test: open preview/s8.html via the `preview` launch config (or after push, the live profile) → mech walks right, fires, walks back, dances.
-Need from you: OK to push 3 local commits (ced24fe, cf1ceb1, e5aa443) via gitcp? Recommended: yes — the Action regenerates contrib-game.svg on push.
-Next sprint (proposed): none planned; Later = lamp head refinement on the bench (v1.1).
+## CHECKPOINT 2026-12-05 — Sprint 8 live
+Live (29e1c58, run 47476323358): contribution-city mech wanders between laser shots and dances 15.8–17.8 s.
+Need from you: next change, or the Later item (bench lamp head refinement, v1.1). Open a new session for it.
 
 
 ## Start line (owner pastes this to run a sprint unattended)
@@ -28,7 +26,7 @@ Next sprint (proposed): none planned; Later = lamp head refinement on the bench 
 
 ## Next step
 
-Sprint 8 T4: on owner OK, push via gitcp, check the Action run and the live profile, tick T4.
+No sprint planned. Ask the owner for the next change; Later = bench lamp head refinement (v1.1).
 
 ## Gotchas found so far
 
@@ -36,7 +34,7 @@ Sprint 8 T4: on owner OK, push via gitcp, check the Action run and the live prof
 
 - A worker once ran `git checkout --` on files I had edited (observation 0014): commit first; every brief says "never run git". `gen/pixel/bldg/` = one file per building so workers run in parallel safely.
 
-- opencode/beam-free said "Model unavailable" on 2026-12-04; opencode/big-pickle did S7 T2+T3 first try.
+- opencode/beam-free said "Model unavailable" on 2026-12-04 and 2026-12-05; opencode/big-pickle did S7 T2+T3 first try.
 - The `preview` launch config (`.claude/launch.json`, python http.server 8765) works with preview_start; starting a background server from Bash is refused.
 - The built-in browser runs with reduced motion on. To see animation frames, delete the stylesheet's @media rules in the page and seek: `document.getAnimations().forEach(a=>{a.pause();a.currentTime=ms})`.
 - Pixel art: whole-pixel motion only (`steps()`); embed PNG layers as data URIs; never hand-write vector illustration again (rejected). Dark navy on the night city disappears: keep sprites bright enough.
