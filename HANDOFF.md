@@ -2,9 +2,12 @@
 
 Keep under 60 lines. Replace old content; git keeps the history.
 
-## CHECKPOINT 2026-12-04 — Sprint 7 live, owner likes it; Sprint 8 planned
-Sprint 7 is live (823b0da): contribution city with the standing red mech firing a chest laser; daily Action back (contrib only).
-Owner next: mech wanders a bit randomly and does a little dance → Sprint 8 in TODO.md.
+## CHECKPOINT 2026-12-05 — Sprint 8 built locally, push needs your OK
+Built: walk + dance frames (`mechMoveFrames()`, indices 11–16; other scenes byte-identical) · mech walks 168→316→165 between the 8 laser shots, firing from its chest wherever it stands · dances 15.8–17.8 s (fists up, squat, pump, kick).
+Please test: open preview/s8.html via the `preview` launch config (or after push, the live profile) → mech walks right, fires, walks back, dances.
+Need from you: OK to push 3 local commits (ced24fe, cf1ceb1, e5aa443) via gitcp? Recommended: yes — the Action regenerates contrib-game.svg on push.
+Next sprint (proposed): none planned; Later = lamp head refinement on the bench (v1.1).
+
 
 ## Start line (owner pastes this to run a sprint unattended)
 
@@ -25,7 +28,7 @@ Owner next: mech wanders a bit randomly and does a little dance → Sprint 8 in 
 
 ## Next step
 
-Run Sprint 8 (TODO.md) in a NEW session: T1 = DESIGN §4e wander + dance beat list for the owner to OK.
+Sprint 8 T4: on owner OK, push via gitcp, check the Action run and the live profile, tick T4.
 
 ## Gotchas found so far
 
