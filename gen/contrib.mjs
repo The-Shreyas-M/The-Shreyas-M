@@ -2,7 +2,8 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { Layer, bayer, rng, text, textWidth } from './pixel/px.mjs';
 import { sheet, spriteSvg, spriteTimeline } from './pixel/sprite.mjs';
-import { mechFrames, FW, FH, ANCHORS } from './pixel/sprites/mech.mjs';
+import { mechFrames, mechMoveFrames, FW, FH, ANCHORS } from './pixel/sprites/mech.mjs';
+import { path, hold, cycle, actor } from './pixel/track.mjs';
 import { loadContrib, wantsFixture } from './lib/github.mjs';
 
 const c = await loadContrib({ fixture: wantsFixture() });
@@ -10,8 +11,18 @@ const c = await loadContrib({ fixture: wantsFixture() });
 const W = 400, H = 168;
 const SKY = ['#07041a', '#120836', '#230b4f', '#3d0f5e', '#661466', '#9c1d6c', '#c8306f'];
 const LOOP = 18;
-const RX = 168, RY = 100;                                  // robot top-left
-const OX = RX + ANCHORS.coil[0], OY = RY + ANCHORS.coil[1]; // chest origin = 200,129
+const RY = 100; // robot top y (fixed); x wanders
+const rx = rng(8);
+let X;
+for (;;) {
+  X = [168];
+  for (let k = 1; k < 8; k++) {
+    let x;
+    do { const d = 16 + Math.floor(rx() * 41); x = X[k - 1] + (rx() < 0.5 ? -d : d); } while (x < 20 || x > 316);
+    X.push(x);
+  }
+  if (Math.abs(X[7] - X[0]) <= 32 && Math.max(...X) - Math.min(...X) >= 140) break;
+}
 const CORE = '#ffe6f4', CYAN = '#3ff0e6', GOLD = '#ffd84a';
 
 // 1. Backdrop
@@ -69,17 +80,29 @@ block.rect(0, 100, 400, 1, '#4a3a7a');
 block.rect(0, 104, 400, 64, '#0c0620');
 for (let x = 0; x < 400; x += 20) block.rect(x, 150, 8, 1, '#ffd84a');
 
-// 3. Robot
-const frames = mechFrames(); const sh = sheet(frames);
-const seq = []; for (let i = 0; i < 18; i++) seq.push([7, 0.25], [8, 0.25], [9, 0.25], [10, 0.25]);
-const mechCss = spriteTimeline('mechi', FW, seq, { rest: 7 }).css;
-const robot = spriteSvg(sh.uri(), FW, FH, 11, RX, RY, 'mechi');
+// 3. Robot: walks between stand spots X[k], fires at shot k, dances 15.8-17.8 s (DESIGN §4e)
+const WALK = [11, 7, 12, 7], IDLE = [7, 8, 9, 10], DANCE = [13, 14, 15, 16];
+const seq = [...cycle(WALK, 0.125, 0.6)];
+const keys = [...path(0, 0.6, X[7], RY, X[0], RY, { fps: 16 })];
+for (let k = 0; k < 8; k++) {
+  const ts = 1 + 2 * k;
+  seq.push(...cycle(IDLE, 0.25, 1.0));
+  if (k < 7) {
+    seq.push(...cycle(WALK, 0.125, 1.0));
+    keys.push(...path(ts + 0.6, ts + 1.6, X[k], RY, X[k + 1], RY, { fps: 16 }));
+  }
+}
+seq.push(...hold(7, 0.2), ...cycle(DANCE, 0.25, 2.0), ...hold(7, 0.2));
+const SWAY = [0, -2, 0, 2];
+for (let i = 0; i < 8; i++) keys.push({ t: +(15.8 + 0.25 * i).toFixed(3), x: X[7] + SWAY[i % 4], y: RY });
+keys.push({ t: 17.8, x: X[7], y: RY });
+const robot = actor('mech', [...mechFrames(), ...mechMoveFrames()], seq, keys, { frame: 7, x: X[0], y: RY, o: 1 });
 
 // Targets
 const targets = c.days.filter((d) => d.count > 0)
   .sort((a, b) => b.count - a.count || a.date.localeCompare(b.date)).slice(0, 8)
   .sort((a, b) => a.date.localeCompare(b.date))
-  .map((d, k) => ({ d, k, wx: 15 + d.week * 7, wy: 44 + d.weekday * 7, tx: 15 + d.week * 7 + 2, ty: 44 + d.weekday * 7 + 2, ts: 1 + 2 * k }));
+  .map((d, k) => ({ d, k, wx: 15 + d.week * 7, wy: 44 + d.weekday * 7, tx: 15 + d.week * 7 + 2, ty: 44 + d.weekday * 7 + 2, ts: 1 + 2 * k, ox: X[k] + ANCHORS.coil[0], oy: RY + ANCHORS.coil[1] }));
 
 const pct = (t) => +((t / LOOP) * 100).toFixed(3);
 let css2 = '';
@@ -98,7 +121,7 @@ const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -
 const gdImgs = [];
 const shotImgs = [];
 for (const t of targets) {
-  const { k, wx, wy, tx, ty, ts } = t;
+  const { k, wx, wy, tx, ty, ts, ox: OX, oy: OY } = t;
 
   // a. charge
   const ch = new Layer(W, H);
@@ -160,24 +183,24 @@ const blinkRects = blinkDays.map((d, i) => {
 // CSS
 const css = [
   'image{image-rendering:pixelated;image-rendering:crisp-edges}',
-  mechCss,
+  robot.css,
   css2,
   '.blink{opacity:0;animation:blink 3.7s steps(1,end) infinite}',
   '@keyframes blink{0%{opacity:0}50%{opacity:1}56%{opacity:0}100%{opacity:0}}',
   '',
 ].join('\n');
 
-let svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 168" width="1000" height="420" shape-rendering="crispEdges" role="img" aria-label="Contribution city: ${c.total} contributions in the last year as lit windows; a red mech stands on the street and fires its chest laser at the busiest days">`;
+let svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 168" width="1000" height="420" shape-rendering="crispEdges" role="img" aria-label="Contribution city: ${c.total} contributions in the last year as lit windows; a red mech wanders the street, fires its chest laser at the busiest days and dances">`;
 svg += `<style>${css}</style>`;
 svg += `<image x="0" y="0" width="400" height="168" href="${backdrop.uri()}"/>`;
 svg += `<image x="0" y="0" width="400" height="168" href="${block.uri()}"/>`;
 svg += blinkRects;
 svg += gdImgs.join('');
-svg += robot;
+svg += robot.svg;
 svg += shotImgs.join('');
 svg += `</svg>`;
 
 mkdirSync(fileURLToPath(new URL('../dist/', import.meta.url)), { recursive: true });
 writeFileSync(fileURLToPath(new URL('../dist/contrib-game.svg', import.meta.url)), svg);
-for (const t of targets) console.log(`SHOT ${t.k} t=${t.ts.toFixed(1)} target=${t.tx},${t.ty} date=${t.d.date} count=${t.d.count}`);
-console.log('WROTE dist/contrib-game.svg', Math.round(svg.length / 1024) + ' KB', 'days=' + c.days.length, 'shots=' + targets.length, 'origin=' + OX + ',' + OY, 'loop=' + LOOP);
+for (const t of targets) console.log(`SHOT ${t.k} t=${t.ts.toFixed(1)} origin=${t.ox},${t.oy} target=${t.tx},${t.ty} date=${t.d.date} count=${t.d.count}`);
+console.log('WROTE dist/contrib-game.svg', Math.round(svg.length / 1024) + ' KB', 'days=' + c.days.length, 'shots=' + targets.length, 'spots=' + X.join(','), 'loop=' + LOOP);

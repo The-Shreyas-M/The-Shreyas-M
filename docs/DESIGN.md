@@ -96,7 +96,7 @@ Owner 2026-12-04: the red mech does not move; its chest core fires a laser at th
 Owner 2026-12-05: "it stays standing at one place … make it randomly move around and dance". The §4d shots, targets, timings and window effects stay unchanged; only the robot moves.
 
 - **Sheet:** `[...mechFrames(), ...mechMoveFrames()]` → idle 7–10, walk 11 (L leg up) / 12 (R leg up), dance 13 (both fists up), 14 (squat, arms out), 15 (R fist up, head bob, pink visor), 16 (L fist up, kick). Robot y fixed at 100; x = top-left.
-- **Stand spots X[0..7]** (one per shot), seeded `rng(8)`, whole pixels in 20..316: X[0] = 168; each next spot is 16–56 px from the previous one, either direction, and |X[7] − X[0]| ≤ 32 (resample until true, so it stays deterministic).
+- **Stand spots X[0..7]** (one per shot), seeded `rng(8)`, whole pixels in 20..316: X[0] = 168; each next spot is 16–56 px from the previous one, either direction, , |X[7] − X[0]| ≤ 32 and max − min ≥ 140 so it roams the street (resample until true, so it stays deterministic).
 - **Timeline (loop 18 s):** 0–0.6 walk X[7] → X[0] · shot k: stand at X[k] from ts−0.4 to ts+0.6 (idle frames, firing) · ts+0.6 → ts+1.6 walk X[k] → X[k+1] (k = 0..6) · 15.6–15.8 stand · **dance 15.8–17.8 at X[7]**: frames 13,14,15,16,13,14,15,16 at 0.25 s, x sways X[7], X[7]−2, X[7], X[7]+2 per frame · 17.8–18 idle.
 - **Walk:** frame cycle 11, 7, 12, 7 at 0.125 s; position = `path()` from `track.mjs` at 16 fps, linear, so motion is whole-pixel stepped.
 - **Beam origin per shot** = (X[k] + coil.x, 100 + coil.y); the charge glow, muzzle and Bresenham line start there.

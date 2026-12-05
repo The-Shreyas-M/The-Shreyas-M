@@ -116,9 +116,9 @@ Owner: "do contribution city with the new mech shooting lasers onto my contribut
 
 Owner: "make the mech move around a bit randomly, and maybe do a little dance". Keeps the §4d laser shots.
 
-- [ ] T1 [me] (R14) DESIGN §4e: seeded random wander along the street (whole-pixel steps, x 20..316, walk between shots, stop to fire; beam origin = current chest position), a short dance beat (e.g. 15.8–17.8 s) before the loop resets — owner OKs the beat list
-- [ ] T2 [me] (R14) Dance + walk frames in `gen/pixel/sprites/mech.mjs` (e.g. 4 dance: arm pump / side step / head bob; 2 walk) appended after idle so frame indices 0–10 stay — check: `node gen/pixel/strip.mjs` strip reviewed, mech.svg/city.svg unchanged
-- [ ] T3 [oc] (R4,R14) `gen/contrib.mjs`: wander path + per-shot origin + dance per §4e — check: `node gen/contrib.mjs --fixture` prints SHOT lines with origins, check.mjs OK + [tool] frames seeked
+- [x] T1 [me] (R14) DESIGN §4e: seeded random wander along the street (whole-pixel steps, x 20..316, walk between shots, stop to fire; beam origin = current chest position), a short dance beat (e.g. 15.8–17.8 s) before the loop resets — owner OKs the beat list  ✔ DESIGN §4e written 2026-12-05; owner asked for exactly this in the /sprint request (spots seeded rng(8), walk between shots, dance 15.8–17.8 s)
+- [x] T2 [me] (R14) Dance + walk frames in `gen/pixel/sprites/mech.mjs` (e.g. 4 dance: arm pump / side step / head bob; 2 walk) appended after idle so frame indices 0–10 stay — check: `node gen/pixel/strip.mjs` strip reviewed, mech.svg/city.svg unchanged  ✔ mechMoveFrames() 6 frames (walk 2, dance 4) as indices 11–16; mechFrames() hash unchanged, mech.svg + city.svg regenerate with no diff; strip preview/move-strip.png reviewed
+- [x] T3 [oc] (R4,R14) `gen/contrib.mjs`: wander path + per-shot origin + dance per §4e — check: `node gen/contrib.mjs --fixture` prints SHOT lines with origins, check.mjs OK + [tool] frames seeked  ✔ big-pickle 1st try (beam-free unavailable); I added spread ≥ 140 px; spots=168,210,245,277,316,261,213,165, 8 SHOT lines with per-shot origins, 61 KB, ALL ASSETS OK; seeked 9.15 s (beam from chest at x 316), 3.9 s (walking), 16.1 s (dance squat)
 - [ ] T4 [me] Push via gitcp, Action green, live check → owner checkpoint
 
 **Done when:** check.mjs OK; the mech wanders, fires from where it stands and dances, live; owner approves.
