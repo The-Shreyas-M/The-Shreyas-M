@@ -2,6 +2,7 @@
 
 One line each, newest first: `date — decision or change — why`. Change requests from the owner go here too.
 
+- 2026-12-05 — contribution city mech wanders between laser shots (seeded spots, walk frames) and dances 15.8–17.8 s (DESIGN §4e); new frames live in mechMoveFrames() so mech.svg/city.svg stay byte-identical. Why: owner request (Sprint 8).
 - 2026-12-04 — R4, R6, R14 back to Must: contribution city returns after the workbench; the red mech stands still and fires a chest laser at the busiest windows (DESIGN §4d). R5 stats stays dropped. Why: owner request.
 - 2026-11-26 — owner confirmed Sprint 6 one strip; dropped R4 contribution city, R5 stats billboard, R6 daily Action, R14. Why: owner wants only strip → buildings → workbench → footer.
 - 2026-11-26 — change request: one horizontally scrolling city strip (hero + chase merged), project-name billboards, then buildings and workbench. Drafted as Sprint 6, pending owner after seeing live motion.

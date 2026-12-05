@@ -91,6 +91,17 @@ Owner 2026-12-04: the red mech does not move; its chest core fires a laser at th
 - **Shot k (k = 0..7) at ts = 1 + 2k s, loop 18 s:** charge ts−0.3 → ts (cyan plus-shaped glow on O) · beam ts → ts+0.4 (Bresenham line O → window centre, 1-px #ffe6f4 core, cyan #3ff0e6 halo pixels beside it, 3×3 muzzle at O) · hit flash ts → ts+0.2 (window 7×7 white) · burst ts+0.2 → ts+0.6 (ring of 8 pixels, radius 4 then 6) · window stays gold #ffd84a ts+0.6 → 17.6, then all reset. One flash per 2 s (≤ 3/s).
 - Every layer is a PNG data URI toggled by opacity keyframes with `steps(1,end)`; no reduced-motion freeze; ≤ 100 KB.
 
+### 4e. Contribution city — the mech wanders and dances (Sprint 8, replaces §4d's fixed robot)
+
+Owner 2026-12-05: "it stays standing at one place … make it randomly move around and dance". The §4d shots, targets, timings and window effects stay unchanged; only the robot moves.
+
+- **Sheet:** `[...mechFrames(), ...mechMoveFrames()]` → idle 7–10, walk 11 (L leg up) / 12 (R leg up), dance 13 (both fists up), 14 (squat, arms out), 15 (R fist up, head bob, pink visor), 16 (L fist up, kick). Robot y fixed at 100; x = top-left.
+- **Stand spots X[0..7]** (one per shot), seeded `rng(8)`, whole pixels in 20..316: X[0] = 168; each next spot is 16–56 px from the previous one, either direction, and |X[7] − X[0]| ≤ 32 (resample until true, so it stays deterministic).
+- **Timeline (loop 18 s):** 0–0.6 walk X[7] → X[0] · shot k: stand at X[k] from ts−0.4 to ts+0.6 (idle frames, firing) · ts+0.6 → ts+1.6 walk X[k] → X[k+1] (k = 0..6) · 15.6–15.8 stand · **dance 15.8–17.8 at X[7]**: frames 13,14,15,16,13,14,15,16 at 0.25 s, x sways X[7], X[7]−2, X[7], X[7]+2 per frame · 17.8–18 idle.
+- **Walk:** frame cycle 11, 7, 12, 7 at 0.125 s; position = `path()` from `track.mjs` at 16 fps, linear, so motion is whole-pixel stepped.
+- **Beam origin per shot** = (X[k] + coil.x, 100 + coil.y); the charge glow, muzzle and Bresenham line start there.
+- Reduced motion: no freeze (as §4d).
+
 ### 4b. Project buildings (`gen/pixel/buildings.mjs`, R7)
 
 Interface (decided 2026-11-24): every building is exactly **72 px wide**, height per building below, ground contact = row `h-1`. The module exports pure functions only and writes files only under a main guard (`if (import.meta.url === pathToFileURL(process.argv[1]).href)`), so the chase scene can import it with no side effects:

@@ -199,22 +199,24 @@ function finish(cv) {
 const CX = 32, GROUND = FH - 1; // centre column, bench contact row
 const HIP = GROUND - 23; // pelvis top row when standing (legs = thigh 7 + knee 3 + shin 8 + foot 4 + 1)
 
-function legs(cv, splay = 0) {
+// liftL / liftR raise one whole leg (walk step / dance kick); the thigh top tucks under the pelvis
+function legs(cv, splay = 0, { liftL = 0, liftR = 0 } = {}) {
   for (const s of [-1, 1]) {
     const f = s > 0 ? (r) => r : flip;
     const lx = (w, off) => (s > 0 ? CX + off + splay : CX - off - w - splay);
-    cv.stamp(f(FOOT), lx(10, 2), GROUND - 3);
-    cv.stamp(f(SHIN), lx(7, 3), GROUND - 11);
-    cv.stamp(f(KNEE), lx(7, 3), GROUND - 13);
-    cv.stamp(f(THIGH), lx(6, 3), GROUND - 19);
+    const G = GROUND - (s > 0 ? liftR : liftL);
+    cv.stamp(f(FOOT), lx(10, 2), G - 3);
+    cv.stamp(f(SHIN), lx(7, 3), G - 11);
+    cv.stamp(f(KNEE), lx(7, 3), G - 13);
+    cv.stamp(f(THIGH), lx(6, 3), G - 19, {}, { clipTop: HIP - 2 });
   }
 }
-function upper(cv, { lift = 0, arms = 'down', head = 1, visor = P.v, core = P.w, ring = P.c, bob = 0 } = {}) {
+function upper(cv, { lift = 0, arms = 'down', armsL = arms, armsR = arms, head = 1, headDy = 0, visor = P.v, core = P.w, ring = P.c, bob = 0 } = {}) {
   const top = HIP - 18 - lift + bob; // torso top
   cv.stamp(PELVIS, CX - 7, HIP - lift + bob);
   // head rises out of the torso: head = fraction visible (0..1)
   if (head > 0) {
-    const hy = top - Math.round(11 * head);
+    const hy = top - Math.round(11 * head) + headDy;
     cv.stamp(ANTENNA, CX + 3, hy - 3, {}, { clipBottom: top });
     cv.stamp(['.1111.'], CX - 3, hy + 10, {}, { clipBottom: top + 1 });
     cv.stamp(HEAD, CX - 7, hy, { v: visor }, { clipBottom: top });
@@ -223,7 +225,14 @@ function upper(cv, { lift = 0, arms = 'down', head = 1, visor = P.v, core = P.w,
   for (const s of [-1, 1]) {
     const f = s > 0 ? (r) => r : flip;
     const ax = (w, off) => (s > 0 ? CX + off : CX - off - w);
-    if (arms === 'folded') {
+    const arms = s > 0 ? armsR : armsL;
+    if (arms === 'up') { // raised fist above the shoulder (dance)
+      const vflip = (rows) => [...rows].reverse();
+      cv.stamp(f(UPPER_ARM), ax(4, 13), top - 3);
+      cv.stamp(f(vflip(FOREARM)), ax(6, 12), top - 9);
+      cv.stamp(f(vflip(HAND)), ax(5, 12), top - 12);
+      cv.stamp(f(PAULDRON), ax(8, 9), top);
+    } else if (arms === 'folded') {
       cv.stamp(f(ARM_FOLDED), ax(10, 7), top + 10);
       cv.stamp(f(PAULDRON).slice(2), ax(8, 9), top + 2);
     } else if (arms === 'out') {
@@ -276,5 +285,24 @@ export function mechFrames() {
     const top = HIP - 18 + bob, vy = top - 11 + 5; // visor row
     for (let k = 0; k < 3; k++) cv.set(CX - 4 + scan[i] * 2 + k, vy, k === 1 ? P.w : '#8ff6ff');
   }));
+  return frames;
+}
+
+// Walk + dance frames for contribution city (DESIGN §4e). Kept out of mechFrames() so the other scenes'
+// sheets stay byte-identical; contrib.mjs uses [...mechFrames(), ...mechMoveFrames()] → indices 11..16.
+// 11 walk A (left leg up), 12 walk B (right leg up) — play A, idle 7, B, idle 7.
+// 13 dance: both fists up · 14 dance: squat, legs wide, arms out · 15 dance: right fist up, head bob, pink visor
+// 16 dance: left fist up, left leg kick
+export const MOVE = { walk: [11, 12], dance: [13, 14, 15, 16] };
+export function mechMoveFrames() {
+  const frames = [];
+  const add = (draw) => { const cv = new Canvas(); draw(cv); frames.push(finish(cv)); };
+  const visorScan = (cv, bob, at) => { const vy = HIP - 18 + bob - 6; for (let k = 0; k < 3; k++) cv.set(CX - 4 + at * 2 + k, vy, k === 1 ? P.w : '#8ff6ff'); };
+  add((cv) => { legs(cv, 0, { liftL: 3 }); upper(cv, { bob: -1, visor: P.c }); visorScan(cv, -1, 1); });
+  add((cv) => { legs(cv, 0, { liftR: 3 }); upper(cv, { bob: -1, core: P.c, ring: P.d, visor: P.c }); visorScan(cv, -1, 1); });
+  add((cv) => { legs(cv); upper(cv, { arms: 'up', visor: P.c }); visorScan(cv, 0, 1); });
+  add((cv) => { legs(cv, 2); upper(cv, { bob: 2, arms: 'out', core: P.c, ring: P.d, visor: P.c }); visorScan(cv, 2, 0); });
+  add((cv) => { legs(cv); upper(cv, { armsR: 'up', headDy: 1, visor: P.k }); });
+  add((cv) => { legs(cv, 0, { liftL: 3 }); upper(cv, { armsL: 'up', bob: -1, core: P.c, ring: P.d, visor: P.c }); visorScan(cv, -1, 2); });
   return frames;
 }
